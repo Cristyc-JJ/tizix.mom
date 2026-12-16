@@ -1,4 +1,11 @@
 User-agent: *
 Allow: /
 
+User-agent: Bingbot
+Allow: /
+
+User-agent: Googlebot
+Allow: /
+
 Sitemap: https://tizix.mom/sitemap-index.xml
+Sitemap: https://tizix.mom/sitemap.xml

@@ -83,6 +83,7 @@ for (const af of articleFiles) {
 
 // 4. Sitemap & robots & pagefind
 const hasSitemapIndex = fs.existsSync(path.join(distDir, 'sitemap-index.xml'));
+const hasSitemapXml = fs.existsSync(path.join(distDir, 'sitemap.xml'));
 const sitemap0 = path.join(distDir, 'sitemap-0.xml');
 const sitemapUrls = fs.existsSync(sitemap0)
   ? [...fs.readFileSync(sitemap0, 'utf-8').matchAll(/<loc>(.*?)<\/loc>/g)].length
@@ -104,6 +105,7 @@ const summary = {
   missingSidebarCount: missingSidebar.length,
   homeH1,
   hasSitemapIndex,
+  hasSitemapXml,
   sitemapUrlsCount: sitemapUrls,
   hasRobots,
   hasPagefind,
@@ -121,6 +123,7 @@ const failed =
   summary.missingSidebarCount > 0 ||
   summary.homeH1 !== '2026-2027梯子推荐指南' ||
   !hasSitemapIndex ||
+  !hasSitemapXml ||
   !hasRobots ||
   !hasPagefind;
 
