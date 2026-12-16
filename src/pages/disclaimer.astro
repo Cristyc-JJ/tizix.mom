@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+---
+
+<BaseLayout
+  title="免责声明｜梯子察 tizix.mom"
+  description="梯子察免责声明：关于历史价格快照时效性、品牌宣传与实测区分、AI及流媒体解锁波动与外部服务风险说明。"
+  canonicalPath="/disclaimer/"
+>
+  <div class="container page-wrap">
+    <Breadcrumb items={[{ label: '免责声明' }]} />
+    <article class="card legal-card prose">
+      <h1>免责声明</h1>
+      <p>更新日期：2026-12-16</p>
+      <ul>
+        <li><strong>历史价格与时效性：</strong>本站标注为「历史快照」的套餐价格、流量额度与优惠码均来源于阶段性资料整理，服务商可能随时调价或下线活动，请以结账页实时显示为准。</li>
+        <li><strong>品牌宣传非实测承诺：</strong>品牌方资料中提及的「IPLC/IEPL」「2.5Gbps 峰值」「原生 IP」「99.9% SLA」等描述属于品牌宣称或历史记录，不构成本站对实际速度、稳定性或永久可用性的保证。</li>
+        <li><strong>AI 与流媒体可用性：</strong>ChatGPT、Claude、Gemini、Netflix、Disney+、TikTok 等平台的访问受地区政策、IP 信誉及账号状态影响，任何代理服务均无法保证永久无风控解锁。</li>
+        <li><strong>风险与停运判断：</strong>本站不以单一用户故障或未核实传言定性服务商停运；如遇连接异常，请先按《故障排查》进行低风险本地诊断。</li>
+      </ul>
+    </article>
+  </div>
+</BaseLayout>
+
+<style>
+  .page-wrap { padding-block: 28px 56px; max-width: 880px; }
+  .legal-card { padding: 26px; }
+  .legal-card h1 { margin-top: 0; }
+</style>

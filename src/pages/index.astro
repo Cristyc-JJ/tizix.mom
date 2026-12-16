@@ -1,0 +1,498 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BrandLogo from '../components/BrandLogo.astro';
+import NetworkPathDiagram from '../components/NetworkPathDiagram.astro';
+import { BRANDS, PRIMARY_BRAND } from '../data/brands';
+import { CLIENTS } from '../data/clients';
+import { GENERAL_FAQS } from '../data/faqs';
+import { SITE_CONFIG } from '../config/site';
+
+const documentedBrands = BRANDS.filter((b) => b.plans.length > 0);
+const pendingBrands = BRANDS.filter((b) => b.plans.length === 0);
+const homeFaqs = GENERAL_FAQS.slice(0, 6);
+
+const homeSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: '2026-2027梯子推荐指南｜梯子察 tizix.mom',
+  description: SITE_CONFIG.description,
+  url: `${SITE_CONFIG.siteDomain}/`,
+  inLanguage: 'zh-CN',
+};
+---
+
+<BaseLayout
+  title="梯子推荐｜2026-2027梯子推荐指南、十二家品牌档案与网络知识平台"
+  description="梯子察（tizix.mom）围绕核心词「梯子推荐」建立完整中文内容平台：提供2026与2027梯子推荐、边缘节点主推与十二家品牌档案、套餐计算、客户端教程与故障排查。"
+  canonicalPath="/"
+  jsonLd={homeSchema}
+>
+  <!-- 第一部分：独立 3D Hero -->
+  <section class="hero-3d" aria-label="2026-2027梯子推荐指南主视觉">
+    <div class="hero-perspective-grid" aria-hidden="true"></div>
+    <div class="container hero-layout">
+      <div class="hero-copy">
+        <div class="hero-badges">
+          <span class="badge badge-blue">核心大词：梯子推荐</span>
+          <span class="badge badge-cyan">V2.0 中文梯子推荐内容平台</span>
+        </div>
+        <h1 class="hero-title">2026-2027梯子推荐指南</h1>
+        <p class="hero-lead">
+          围绕<strong>梯子推荐</strong>、<strong>十二家品牌资料</strong>、<strong>网络线路知识</strong>与<strong>全平台使用指南</strong>建立的独立中文研究平台。拒绝虚构测速与黑盒排名，将品牌宣称、历史快照与待核验字段逐项拆解。
+        </p>
+
+        <form action="/search/" method="get" class="hero-search" role="search" aria-label="站内检索">
+          <label for="home-search-input" class="sr-only">搜索梯子品牌、推荐专题和知识文章</label>
+          <input
+            id="home-search-input"
+            type="search"
+            name="q"
+            placeholder="搜索梯子品牌、推荐专题、Clash 教程或节点超时排查..."
+            class="search-input"
+          />
+          <button type="submit" class="btn btn-primary search-submit">全站检索</button>
+        </form>
+
+        <div class="hero-quick-links">
+          <span>核心专题：</span>
+          <a href="/recommend/">梯子推荐中心</a>
+          <a href="/2026/">2026梯子推荐</a>
+          <a href="/2027/">2027梯子推荐</a>
+          <a href="/brands/edgenova/">边缘节点主推</a>
+          <a href="/pricing/">套餐计算对比</a>
+        </div>
+      </div>
+
+      <aside class="hero-spatial-card card" aria-label="平台实时资料概览">
+        <div class="hsc-head">
+          <span class="mono hsc-code">TIZIX.MOM // V2.0</span>
+          <span class="badge badge-ok">静态HTML直出</span>
+        </div>
+        <div class="hsc-stats">
+          <div><strong class="mono">12</strong><span>收录独立品牌</span></div>
+          <div><strong class="mono">62</strong><span>原创深度文章</span></div>
+          <div><strong class="mono">{CLIENTS.length}</strong><span>客户端/内核</span></div>
+          <div><strong class="mono">160</strong><span>独立价值FAQ</span></div>
+        </div>
+        <p class="hsc-note">
+          证据门禁：仅「边缘节点」为全站唯一重点商业主推；未收录历史套餐的 5 家品牌标为待核验，绝不编造价格或假实测。
+        </p>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 第二部分：梯子推荐专题导航（Bento 混合排版） -->
+  <section class="sec-block container" aria-label="梯子推荐专题导航">
+    <div class="sec-head">
+      <div>
+        <span class="badge badge-blue">PART 02 · 梯子推荐专题导航</span>
+        <h2>按核心需求进入梯子推荐专题</h2>
+      </div>
+      <a href="/recommend/" class="btn btn-secondary">进入梯子推荐筛选器 →</a>
+    </div>
+
+    <div class="bento-topics">
+      <a href="/articles/2026-2027-ladder-recommendation-master-guide/" class="card bento-lead">
+        <span class="badge badge-blue">核心支柱总览</span>
+        <h3>2026—2027 年度梯子推荐完全指南</h3>
+        <p>整合十二家品牌档案、月付试错框架、每 GB 成本核算与客户端生态选择，适合所有准备入手或更换服务的读者。</p>
+        <span class="link-arrow">阅读万字总指南 →</span>
+      </a>
+      <a href="/articles/how-to-judge-high-speed-ladder/" class="card bento-sub">
+        <span class="badge badge-cyan">高速梯子</span>
+        <h3>高速梯子推荐与吞吐量验证</h3>
+        <p>拆解 2.5Gbps 峰值宣传与实际晚高峰下载速度的真实关系。</p>
+      </a>
+      <a href="/articles/stable-ladder-selection-guide/" class="card bento-sub">
+        <span class="badge badge-blue">稳定梯子</span>
+        <h3>稳定梯子判断与长连接框架</h3>
+        <p>为什么低 Ping 不等于高稳定？关注丢包率与抖动。</p>
+      </a>
+      <a href="/articles/cost-effective-ladder-guide/" class="card bento-sub">
+        <span class="badge badge-ok">性价比梯子</span>
+        <h3>性价比梯子与每 GB 成本实算</h3>
+        <p>对比 ¥15 月付到 ¥89—98 年付，避开周期倒挂。</p>
+      </a>
+      <a href="/articles/budget-15-to-25-rmb-ladder-guide/" class="card bento-sub">
+        <span class="badge badge-neutral">便宜梯子</span>
+        <h3>15—25 元低预算梯子横评</h3>
+        <p>入门档流量上限、优惠码排除项与月付对比。</p>
+      </a>
+    </div>
+  </section>
+
+  <!-- 第三部分：边缘节点重点主推展示 -->
+  <section class="sec-spotlight" aria-label="唯一重点主推品牌：边缘节点 EdgeNova">
+    <div class="container">
+      <div class="spotlight-panel">
+        <div class="sp-main">
+          <div class="sp-badges">
+            <span class="badge badge-blue">PART 03 · 全站唯一重点主推品牌</span>
+            <span class="badge badge-warn">历史档案快照 · 待独立实测</span>
+          </div>
+          <div class="sp-logo">
+            <BrandLogo
+              src={PRIMARY_BRAND.logo}
+              alt={`${PRIMARY_BRAND.brandName} EdgeNova`}
+              brandName={PRIMARY_BRAND.brandName}
+              logoStatus={PRIMARY_BRAND.logoStatus}
+            />
+          </div>
+          <h2>边缘节点 EdgeNova：多档周期与永久不限时双轨档案</h2>
+          <p>{PRIMARY_BRAND.intro}</p>
+          <div class="sp-actions">
+            <a href={PRIMARY_BRAND.officialEntry} target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+              前往边缘节点官方注册入口 ↗
+            </a>
+            <a href={PRIMARY_BRAND.reviewUrl} class="btn btn-secondary">
+              查看品牌详情与 24 条套餐 →
+            </a>
+          </div>
+        </div>
+
+        <div class="sp-specs card">
+          <h3>已核实档案摘要（02 档案）</h3>
+          <dl>
+            <div><dt>已核实套餐</dt><dd class="mono">月付 ¥15 起 · 年付 ¥98 起 · 不限时 100G ¥100 / 450G ¥399</dd></div>
+            <div><dt>线路宣称</dt><dd>{PRIMARY_BRAND.lineType}</dd></div>
+            <div><dt>支持平台</dt><dd>{PRIMARY_BRAND.platforms.join(' / ')}</dd></div>
+            <div><dt>冲突提示</dt><dd>450G 不限时重置正文 90 元与 9 折规则存在冲突已标明</dd></div>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 第四部分：年度推荐专题（2026 & 2027 独立分析） -->
+  <section class="sec-block container" aria-label="2026与2027年度推荐专题">
+    <div class="sec-head">
+      <div>
+        <span class="badge badge-neutral">PART 04 · 年度推荐专题</span>
+        <h2>2026 与 2027 年度梯子推荐独立分析</h2>
+      </div>
+    </div>
+    <div class="annual-split">
+      <article class="card annual-box">
+        <div class="ab-top">
+          <span class="badge badge-blue">2026 梯子推荐</span>
+          <span class="mono">更新：2026-12-16</span>
+        </div>
+        <h3><a href="/2026/">2026 梯子推荐：先月付试错与价格倒挂避坑</a></h3>
+        <p><strong>选择方法：</strong>2026 年三大运营商晚高峰路由分化明显，建议先以 ¥15—¥25 月付小包测试 14 天以上。</p>
+        <p><strong>品牌资料：</strong>整合 7 家已收录历史套餐品牌（边缘节点、极连云、光年梯、速界、快狸、可信云、大佬云）的实算月均数据与无退款限制。</p>
+        <a href="/2026/" class="link-arrow">进入 2026 年度专题 →</a>
+      </article>
+
+      <article class="card annual-box">
+        <div class="ab-top">
+          <span class="badge badge-cyan">2027 梯子推荐</span>
+          <span class="mono">前瞻追踪：2026-12-16</span>
+        </div>
+        <h3><a href="/2027/">2027 梯子推荐：Mihomo / sing-box 演进与 AI 长连接</a></h3>
+        <p><strong>选择方法：</strong>重点考察服务商对现代内核订阅格式的原生兼容度，以及非香港节点对 AI 工具 SSE 长连接的稳定性。</p>
+        <p><strong>更新计划：</strong>持续跟进云界线、环球梯、闪电鼠、榴莲云、神行加速 5 家待核验品牌的实时套餐补全。</p>
+        <a href="/2027/" class="link-arrow">进入 2027 前瞻专题 →</a>
+      </article>
+    </div>
+  </section>
+
+  <!-- 第五部分：十二家品牌资料库（横向轨道 + 档案对照表） -->
+  <section class="sec-block bg-band" aria-label="十二家品牌资料库">
+    <div class="container">
+      <div class="sec-head">
+        <div>
+          <span class="badge badge-neutral">PART 05 · 十二家品牌资料库</span>
+          <h2>十二家收录品牌档案（横向浏览与数据表对照）</h2>
+          <p class="sec-sub">唯一重点主推为边缘节点，其余 11 家为独立收录与评测对照对象；待核验品牌不填充假价格。</p>
+        </div>
+        <a href="/brands/" class="btn btn-secondary">查看品牌大全 →</a>
+      </div>
+
+      <div class="brand-rail" role="region" aria-label="十二家品牌横向浏览" tabindex="0">
+        {BRANDS.map((brand) => (
+          <article class:list={['rail-card card', { 'is-primary': brand.isPrimaryFeatured }]}>
+            <BrandLogo src={brand.logo} alt={brand.brandName} brandName={brand.brandName} logoStatus={brand.logoStatus} compact />
+            <h3><a href={brand.reviewUrl}>{brand.brandName}</a></h3>
+            <p class="rc-pos">{brand.positioning}</p>
+            <div class="rc-price mono">{brand.lowestMonthlyPrice !== null ? `月付 ¥${brand.lowestMonthlyPrice} 起` : '套餐待核验'}</div>
+            <div class="rc-foot">
+              <a href={brand.reviewUrl}>档案</a>
+              <a href={brand.officialEntry} target="_blank" rel="noopener noreferrer">官方入口 ↗</a>
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <div class="table-scroll" style="margin-top: 18px;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>品牌名称</th>
+              <th>商业定位</th>
+              <th>最低月付</th>
+              <th>最低年付</th>
+              <th>退款条款</th>
+              <th>核验状态</th>
+            </tr>
+          </thead>
+          <tbody>
+            {documentedBrands.map((b) => (
+              <tr>
+                <td><a href={b.reviewUrl}><strong>{b.brandName}</strong></a></td>
+                <td>{b.isPrimaryFeatured ? '唯一重点主推' : '收录评测对象'}</td>
+                <td class="mono">{b.lowestMonthlyPrice !== null ? `¥${b.lowestMonthlyPrice}` : '—'}</td>
+                <td class="mono">{b.lowestAnnualPrice !== null ? `¥${b.lowestAnnualPrice}` : '—'}</td>
+                <td>{b.refundPolicy.slice(0, 16)}</td>
+                <td><span class:list={['badge', b.evidenceStatus === 'conflicted' ? 'badge-conflict' : 'badge-warn']}>{b.evidenceStatus === 'conflicted' ? '有口径冲突' : '历史快照'}</span></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="pending-line">
+        <strong>待核验品牌（5家，已确认官方入口）：</strong>
+        {pendingBrands.map((b, i) => (
+          <>
+            <a href={b.reviewUrl}>{b.brandName}</a>{i < pendingBrands.length - 1 ? '、' : ''}
+          </>
+        ))}
+      </p>
+    </div>
+  </section>
+
+  <!-- 第六部分：梯子选购知识 & 第七部分：客户端教程 -->
+  <section class="sec-block container" aria-label="梯子选购知识与客户端教程">
+    <div class="two-col-asymmetric">
+      <div class="card panel-pad">
+        <span class="badge badge-blue">PART 06 · 梯子选购知识</span>
+        <h2>套餐、流量、节点与线路选购指南</h2>
+        <ul class="clean-list">
+          <li><a href="/articles/monthly-vs-annual-vs-onetime-plans/">月付、年付和一次性不限时套餐有什么区别？</a></li>
+          <li><a href="/articles/how-to-calculate-per-gb-traffic-cost/">每 GB 流量成本与节点倍率（×1/×2）计算方法</a></li>
+          <li><a href="/articles/billing-cycle-price-inversion-warning/">警惕套餐「周期倒挂」：为什么年付有时比月付贵</a></li>
+          <li><a href="/articles/hk-tw-jp-sg-us-node-selection/">香港、台湾、日本、新加坡、美国节点地区怎么选</a></li>
+          <li><a href="/articles/refund-policy-and-trial-pitfalls/">购买前必看：退款政策与试用避坑清单</a></li>
+        </ul>
+        <a href="/guide/" class="link-arrow">进入梯子选购指南 →</a>
+      </div>
+
+      <div class="card panel-pad">
+        <span class="badge badge-cyan">PART 07 · 客户端教程</span>
+        <h2>全平台代理软件下载与导入教程</h2>
+        <div class="os-grid">
+          <a href="/articles/windows-ladder-client-recommendation/" class="os-chip">Windows 电脑客户端</a>
+          <a href="/articles/mac-ladder-client-selection-guide/" class="os-chip">macOS 苹果电脑</a>
+          <a href="/articles/shadowrocket-ios-setup-guide/" class="os-chip">iOS / iPadOS 小火箭</a>
+          <a href="/articles/android-clash-meta-and-v2rayng-guide/" class="os-chip">Android 安卓手机</a>
+          <a href="/articles/clash-verge-rev-complete-tutorial/" class="os-chip">Clash Verge Rev 教程</a>
+          <a href="/articles/openclash-openwrt-transparent-proxy/" class="os-chip">OpenWrt 软路由</a>
+        </div>
+        <a href="/clients/" class="link-arrow" style="margin-top: 14px; display: inline-block;">进入客户端中心（{CLIENTS.length} 款档案）→</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 第八部分：网络知识（原创SVG图解） & 第九部分：故障排查 -->
+  <section class="sec-block bg-band" aria-label="网络知识与故障排查">
+    <div class="container">
+      <div class="sec-head">
+        <div>
+          <span class="badge badge-cyan">PART 08 & 09 · 网络知识与故障排查</span>
+          <h2>网络线路原理图鉴与常见故障诊断入口</h2>
+        </div>
+        <a href="/knowledge/" class="btn btn-secondary">进入网络知识库 →</a>
+      </div>
+
+      <NetworkPathDiagram />
+
+      <div class="kb-trouble-grid">
+        <article class="card panel-pad">
+          <h3>08 · 线路与协议技术知识</h3>
+          <ul class="clean-list">
+            <li><a href="/articles/iepl-vs-iplc-vs-bgp-explained/">IEPL、IPLC 与 BGP 中转线路区别</a></li>
+            <li><a href="/articles/vless-trojan-hysteria2-comparison/">VLESS、Trojan、Hysteria2 协议对比</a></li>
+            <li><a href="/articles/ai-coding-long-connection-network-guide/">AI 编程与 SSE 长连接网络要求</a></li>
+          </ul>
+        </article>
+        <article class="card panel-pad">
+          <h3>09 · 故障排查与风险核验</h3>
+          <ul class="clean-list">
+            <li><a href="/troubleshooting/">交互式故障诊断流程树（4 大症状）</a></li>
+            <li><a href="/articles/node-timeout-and-subscription-failure-fix/">节点全部超时与订阅更新失败排查</a></li>
+            <li><a href="/articles/peak-hour-lag-causes-and-fixes/">晚高峰 20:00—23:00 卡顿原因与缓解</a></li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 第十部分：精选文章与最新更新 & 第十一部分：FAQ -->
+  <section class="sec-block container" aria-label="精选文章、更新记录与FAQ">
+    <div class="bottom-split">
+      <div>
+        <div class="sec-head">
+          <h2>PART 10 · 精选文章与最新更新</h2>
+          <a href="/articles/">全部 62 篇文章 →</a>
+        </div>
+        <div class="pick-list">
+          <a href="/articles/edgenova-deep-analysis/" class="card pick-item">
+            <span class="badge badge-blue">主推解析</span>
+            <strong>边缘节点 EdgeNova 深度资料解析：24 条套餐梯度与规则核对</strong>
+          </a>
+          <a href="/articles/edgenova-vs-jilianyun-comparison/" class="card pick-item">
+            <span class="badge badge-neutral">品牌对比</span>
+            <strong>边缘节点 EdgeNova 与极连云横向对比：套餐梯度与退款条款</strong>
+          </a>
+          <a href="/articles/monthly-vs-annual-vs-onetime-plans/" class="card pick-item">
+            <span class="badge badge-neutral">套餐研究</span>
+            <strong>梯子月付、年付和一次性不限时套餐有什么区别？</strong>
+          </a>
+          <a href="/updates/" class="card pick-item">
+            <span class="badge badge-ok">2026-12-16</span>
+            <strong>查看全站 V2.0 升级与档案核验时间轴 →</strong>
+          </a>
+        </div>
+      </div>
+
+      <div>
+        <div class="sec-head">
+          <h2>PART 11 · 梯子推荐常见问题</h2>
+          <a href="/faq/">全部 160 题 →</a>
+        </div>
+        <div class="faq-stack">
+          {homeFaqs.map((item) => (
+            <details class="card faq-box">
+              <summary>{item.question}</summary>
+              <p>{item.answer} <a href={item.relatedUrl}>详情 →</a></p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero-3d {
+    position: relative;
+    padding-block: clamp(28px, 4.5vw, 54px);
+    background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+    border-bottom: 1px solid var(--border-silver);
+    overflow: hidden;
+  }
+  .hero-perspective-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(to right, rgba(29, 78, 216, 0.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(29, 78, 216, 0.05) 1px, transparent 1px);
+    background-size: 36px 36px;
+    mask-image: radial-gradient(ellipse at 70% 30%, black 25%, transparent 78%);
+    pointer-events: none;
+  }
+  .hero-layout { position: relative; display: grid; grid-template-columns: 1fr; gap: 24px; align-items: center; }
+  .hero-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .hero-title { margin: 0 0 12px; font-size: clamp(26px, 4vw, 40px); line-height: 1.2; color: var(--text-graphite); }
+  .hero-lead { margin: 0 0 18px; font-size: 15.5px; color: var(--text-secondary); max-width: 64ch; }
+  .hero-search { display: flex; flex-direction: column; gap: 10px; max-width: 580px; margin-bottom: 12px; }
+  .search-input {
+    flex: 1;
+    min-height: 46px;
+    padding: 10px 14px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    font-size: 14.5px;
+    background: #ffffff;
+  }
+  .hero-quick-links { display: flex; flex-wrap: wrap; gap: 8px 14px; font-size: 13px; color: var(--text-muted); }
+  .hero-spatial-card { padding: 18px; background: rgba(255, 255, 255, 0.94); box-shadow: var(--shadow-md); }
+  .hsc-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .hsc-code { font-size: 11px; color: var(--text-muted); }
+  .hsc-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+  .hsc-stats div { padding: 10px; background: var(--bg-paper); border: 1px solid var(--border-silver); border-radius: var(--radius-sm); }
+  .hsc-stats strong { display: block; font-size: 22px; color: var(--brand-blue); line-height: 1.2; }
+  .hsc-stats span { font-size: 12px; color: var(--text-muted); }
+  .hsc-note { margin: 0; font-size: 12px; color: var(--text-secondary); }
+
+  .sec-block { padding-block: clamp(28px, 4vw, 48px); }
+  .bg-band { background: var(--bg-subtle); border-block: 1px solid var(--border-silver); }
+  .sec-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 18px; }
+  .sec-head h2 { margin: 6px 0 0; font-size: clamp(19px, 2.4vw, 24px); }
+  .sec-sub { margin: 4px 0 0; font-size: 13px; color: var(--text-muted); }
+  .link-arrow { font-size: 13.5px; font-weight: 600; color: var(--brand-blue); }
+
+  .bento-topics { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  .bento-lead, .bento-sub { padding: 18px; display: flex; flex-direction: column; gap: 8px; color: inherit; }
+  .bento-lead { background: linear-gradient(135deg, #ffffff 0%, #eff6ff 100%); border-color: #bfdbfe; }
+  .bento-lead h3, .bento-sub h3 { margin: 0; font-size: 17px; color: var(--text-graphite); }
+  .bento-lead p, .bento-sub p { margin: 0; font-size: 13.5px; color: var(--text-secondary); }
+  .bento-lead:hover, .bento-sub:hover { text-decoration: none; border-color: var(--brand-blue); }
+
+  .sec-spotlight { padding-block: 12px 28px; }
+  .spotlight-panel {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 20px;
+    padding: clamp(18px, 3.5vw, 30px);
+    background: linear-gradient(135deg, #ffffff 0%, #eff6ff 100%);
+    border: 2px solid var(--brand-blue);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-blue);
+  }
+  .sp-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .sp-logo { margin-bottom: 10px; }
+  .sp-main h2 { margin: 0 0 10px; font-size: clamp(20px, 2.5vw, 26px); }
+  .sp-main p { margin: 0 0 16px; font-size: 14.5px; color: var(--text-secondary); }
+  .sp-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .sp-specs { padding: 18px; background: #ffffff; }
+  .sp-specs h3 { margin: 0 0 12px; font-size: 15px; }
+  .sp-specs dl { margin: 0; display: grid; gap: 10px; font-size: 13px; }
+  .sp-specs dt { font-size: 11px; color: var(--text-muted); }
+  .sp-specs dd { margin: 0; font-weight: 600; color: var(--text-graphite); }
+
+  .annual-split, .two-col-asymmetric, .kb-trouble-grid, .bottom-split {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .annual-box, .panel-pad { padding: 20px; }
+  .ab-top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--text-muted); margin-bottom: 10px; }
+  .annual-box h3, .panel-pad h2, .panel-pad h3 { margin: 0 0 10px; font-size: 18px; }
+  .annual-box p { margin: 0 0 8px; font-size: 14px; color: var(--text-secondary); }
+
+  .brand-rail { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 10px; scroll-snap-type: x mandatory; }
+  .rail-card { flex: 0 0 230px; scroll-snap-align: start; padding: 14px; display: flex; flex-direction: column; gap: 6px; }
+  .rail-card.is-primary { border-color: var(--brand-blue); background: var(--brand-blue-soft); }
+  .rail-card h3 { margin: 4px 0 0; font-size: 16px; }
+  .rc-pos { margin: 0; font-size: 12px; color: var(--text-muted); min-height: 34px; }
+  .rc-price { font-size: 14px; font-weight: 700; color: var(--brand-blue); }
+  .rc-foot { margin-top: auto; padding-top: 8px; border-top: 1px solid var(--border-silver); display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 600; }
+  .pending-line { margin: 12px 0 0; font-size: 13px; color: var(--text-secondary); }
+
+  .clean-list { margin: 10px 0 14px; padding-left: 18px; font-size: 14px; display: grid; gap: 6px; }
+  .os-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+  .os-chip { padding: 10px 12px; background: var(--bg-paper); border: 1px solid var(--border-silver); border-radius: var(--radius-sm); font-size: 13px; font-weight: 600; color: var(--text-graphite); }
+  .os-chip:hover { border-color: var(--brand-blue); text-decoration: none; }
+
+  .pick-list, .faq-stack { display: grid; gap: 10px; }
+  .pick-item { padding: 14px; display: flex; flex-direction: column; gap: 6px; color: inherit; }
+  .pick-item:hover { border-color: var(--brand-blue); text-decoration: none; }
+  .faq-box { padding: 14px; }
+  .faq-box summary { cursor: pointer; font-weight: 600; font-size: 14.5px; }
+  .faq-box p { margin: 8px 0 0; font-size: 13.5px; color: var(--text-secondary); }
+
+  @media (min-width: 560px) {
+    .hero-search { flex-direction: row; }
+  }
+  @media (min-width: 720px) {
+    .bento-topics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .bento-lead { grid-column: span 2; }
+    .annual-split, .two-col-asymmetric, .kb-trouble-grid, .bottom-split { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (min-width: 1100px) {
+    .hero-layout { grid-template-columns: 1.4fr 0.85fr; }
+    .bento-topics { grid-template-columns: 1.4fr 1fr 1fr; }
+    .bento-lead { grid-column: auto; grid-row: span 2; }
+    .spotlight-panel { grid-template-columns: 1.4fr 0.9fr; }
+  }
+</style>

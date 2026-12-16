@@ -1,0 +1,68 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import { SITE_CONFIG } from '../config/site';
+
+const tgUrl: string = SITE_CONFIG.telegramGroupUrl;
+const hasTelegram = Boolean(tgUrl && tgUrl.startsWith('https://'));
+---
+
+<BaseLayout
+  title="联系我们"
+  description="对梯子察的评测、套餐资料或客户端教程有疑问？查看本站联系与内容纠错说明及隐私保护提示。"
+  canonicalPath="/contact/"
+>
+  <div class="container page-wrap">
+    <Breadcrumb items={[{ label: '联系我们' }]} />
+
+    <article class="card contact-card" id="contact">
+      <h1>联系我们</h1>
+      <p>
+        对本站的评测、套餐资料或客户端教程有疑问？欢迎加入本站 Telegram 群提问，也可以反馈文章错误或失效链接。
+      </p>
+
+      {hasTelegram ? (
+        <div class="tg-cta">
+          <a
+            href={SITE_CONFIG.telegramGroupUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-primary"
+          >
+            加入 Telegram 群提问
+          </a>
+          <span class="tg-hint">将在 Telegram 打开</span>
+        </div>
+      ) : (
+        <div class="tg-pending">
+          <strong>Telegram 群链接暂未开放</strong>
+          <p>本站尚未在本轮配置中开放公开 Telegram 群邀请链接，因此不提供虚假外链。如需核对品牌订单或售后，请通过对应品牌档案中的官方业务入口联系服务商。</p>
+        </div>
+      )}
+
+      <div class="contact-note">
+        <h2>补充说明</h2>
+        <p>
+          提问时可以附上文章链接、设备系统、客户端版本和报错信息。请先遮盖账号信息，不要发送密码、验证码或订阅链接。代理服务商的订单、退款和账号问题，请联系对应服务商。
+        </p>
+      </div>
+    </article>
+  </div>
+</BaseLayout>
+
+<style>
+  .page-wrap { padding-block: 28px 56px; max-width: 820px; }
+  .contact-card { padding: 26px; display: grid; gap: 16px; }
+  .contact-card h1 { margin: 0; font-size: 28px; }
+  .tg-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .tg-hint { font-size: 13px; color: var(--text-muted); }
+  .tg-pending {
+    padding: 16px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+  }
+  .tg-pending p { margin: 6px 0 0; font-size: 14px; color: var(--text-secondary); }
+  .contact-note h2 { margin: 0 0 6px; font-size: 16px; }
+  .contact-note p { margin: 0; font-size: 14px; color: var(--text-secondary); }
+</style>

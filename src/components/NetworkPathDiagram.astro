@@ -1,0 +1,113 @@
+---
+export interface Props {
+  title?: string;
+  caption?: string;
+}
+
+const {
+  title = '跨境代理网络传输路径（原理示意）',
+  caption = '原理示意：实线表示常规本地接入与出口请求阶段，虚线表示跨境中转/专线传输因服务商方案与当地网络而异；本图不代表特定品牌的已验证端到端真实拓扑。',
+} = Astro.props;
+---
+
+<figure class="diagram-card card">
+  <div class="diagram-head">
+    <span class="badge badge-cyan">原理示意 · V08</span>
+    <h3 class="diagram-title">{title}</h3>
+  </div>
+
+  <div class="svg-scroll">
+    <svg
+      viewBox="0 0 760 190"
+      role="img"
+      aria-label={title}
+      class="path-svg"
+    >
+      <defs>
+        <marker id="arrow-solid" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#1D4ED8" />
+        </marker>
+        <marker id="arrow-dashed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#06B6D4" />
+        </marker>
+      </defs>
+
+      <!-- Grid background -->
+      <rect x="0" y="0" width="760" height="190" rx="10" fill="#F8F9FB" />
+
+      <!-- Node 1: User Device -->
+      <rect x="18" y="42" width="110" height="68" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" />
+      <text x="73" y="70" text-anchor="middle" font-size="13" font-weight="700" fill="#0F172A">终端设备</text>
+      <text x="73" y="90" text-anchor="middle" font-size="11" fill="#64748B">Win / Mac / 手机</text>
+
+      <!-- Node 2: Client Core -->
+      <rect x="164" y="42" width="122" height="68" rx="8" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.5" />
+      <text x="225" y="70" text-anchor="middle" font-size="13" font-weight="700" fill="#1D4ED8">代理客户端</text>
+      <text x="225" y="90" text-anchor="middle" font-size="11" fill="#334155">规则分流 / TUN</text>
+
+      <!-- Node 3: Entry Server -->
+      <rect x="322" y="42" width="122" height="68" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" />
+      <text x="383" y="70" text-anchor="middle" font-size="13" font-weight="700" fill="#0F172A">本地接入入口</text>
+      <text x="383" y="90" text-anchor="middle" font-size="11" fill="#64748B">直连 / 国内中转</text>
+
+      <!-- Node 4: Exit Node -->
+      <rect x="480" y="42" width="122" height="68" rx="8" fill="#ECFEFF" stroke="#06B6D4" stroke-width="1.5" />
+      <text x="541" y="70" text-anchor="middle" font-size="13" font-weight="700" fill="#0E7490">海外落地出口</text>
+      <text x="541" y="90" text-anchor="middle" font-size="11" fill="#334155">港/日/新/美节点</text>
+
+      <!-- Node 5: Target Service -->
+      <rect x="636" y="42" width="106" height="68" rx="8" fill="#0F172A" />
+      <text x="689" y="70" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">目标服务</text>
+      <text x="689" y="90" text-anchor="middle" font-size="11" fill="#94A3B8">网页 / AI / 媒体</text>
+
+      <!-- Arrows -->
+      <line x1="128" y1="76" x2="160" y2="76" stroke="#1D4ED8" stroke-width="2" marker-end="url(#arrow-solid)" />
+      <line x1="286" y1="76" x2="318" y2="76" stroke="#1D4ED8" stroke-width="2" marker-end="url(#arrow-solid)" />
+      <line x1="444" y1="76" x2="476" y2="76" stroke="#06B6D4" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arrow-dashed)" />
+      <line x1="602" y1="76" x2="632" y2="76" stroke="#1D4ED8" stroke-width="2" marker-end="url(#arrow-solid)" />
+
+      <!-- Legend -->
+      <line x1="20" y1="150" x2="52" y2="150" stroke="#1D4ED8" stroke-width="2" />
+      <text x="60" y="154" font-size="11" fill="#334155">常规本地与落地阶段</text>
+      <line x1="200" y1="150" x2="232" y2="150" stroke="#06B6D4" stroke-width="2" stroke-dasharray="5 4" />
+      <text x="240" y="154" font-size="11" fill="#334155">跨境传输链路（依套餐可能为直连、BGP中转或IEPL/IPLC，待具体实测）</text>
+    </svg>
+  </div>
+
+  <figcaption class="diagram-caption">{caption}</figcaption>
+</figure>
+
+<style>
+  .diagram-card {
+    padding: 18px;
+    margin: 22px 0;
+  }
+  .diagram-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .diagram-title {
+    margin: 0;
+    font-size: 16px;
+    color: var(--text-graphite);
+  }
+  .svg-scroll {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .path-svg {
+    min-width: 640px;
+    width: 100%;
+    height: auto;
+  }
+  .diagram-caption {
+    margin-top: 10px;
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+</style>

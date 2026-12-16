@@ -1,0 +1,136 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import { BRANDS } from '../data/brands';
+---
+
+<BaseLayout
+  title="品牌横向比较工具｜十二家梯子品牌同口径对比"
+  description="梯子察互动品牌横向比较工具：自由选择任意2至3家收录品牌，按月付起步价、年付起步价、线路宣称、设备限制、退款条款与冲突记录同口径对照。"
+  canonicalPath="/compare/"
+>
+  <div class="container page-wrap">
+    <Breadcrumb items={[{ label: '品牌比较' }]} />
+
+    <header class="page-header">
+      <span class="badge badge-blue">互动工具 #5 · 品牌横向对比</span>
+      <h1>十二家梯子品牌横向比较</h1>
+      <p>选择任意品牌进行同维度静态资料对比，未知或待核验字段如实标注，不做自动主观打分。</p>
+    </header>
+
+    <section class="card cmp-controls" aria-label="选择对比品牌">
+      <label>
+        <span>品牌 A（默认主推）</span>
+        <select id="cmp-a">
+          {BRANDS.map((b, i) => (
+            <option value={b.slug} selected={i === 0}>{b.brandName}</option>
+          ))}
+        </select>
+      </label>
+      <label>
+        <span>品牌 B</span>
+        <select id="cmp-b">
+          {BRANDS.map((b, i) => (
+            <option value={b.slug} selected={i === 1}>{b.brandName}</option>
+          ))}
+        </select>
+      </label>
+      <label>
+        <span>品牌 C</span>
+        <select id="cmp-c">
+          {BRANDS.map((b, i) => (
+            <option value={b.slug} selected={i === 2}>{b.brandName}</option>
+          ))}
+        </select>
+      </label>
+    </section>
+
+    <div class="table-scroll" id="cmp-table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>对比维度</th>
+            <th id="th-a">边缘节点</th>
+            <th id="th-b">极连云</th>
+            <th id="th-c">光年梯</th>
+          </tr>
+        </thead>
+        <tbody id="cmp-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</BaseLayout>
+
+<script define:vars={{ brandsData: BRANDS }}>
+  const selA = document.getElementById('cmp-a');
+  const selB = document.getElementById('cmp-b');
+  const selC = document.getElementById('cmp-c');
+  const thA = document.getElementById('th-a');
+  const thB = document.getElementById('th-b');
+  const thC = document.getElementById('th-c');
+  const tbody = document.getElementById('cmp-tbody');
+
+  function getBrand(slug) {
+    return brandsData.find((b) => b.slug === slug) || brandsData[0];
+  }
+
+  function renderCompare() {
+    const a = getBrand(selA.value);
+    const b = getBrand(selB.value);
+    const c = getBrand(selC.value);
+
+    thA.textContent = a.brandName;
+    thB.textContent = b.brandName;
+    thC.textContent = c.brandName;
+
+    const rows = [
+      ['商业定位', (x) => x.isPrimaryFeatured ? '全站唯一重点主推' : '收录评测品牌'],
+      ['最低月付', (x) => x.lowestMonthlyPrice !== null ? `¥${x.lowestMonthlyPrice}/月` : '待核验'],
+      ['最低年付', (x) => x.lowestAnnualPrice !== null ? `¥${x.lowestAnnualPrice}/年` : '待核验'],
+      ['套餐记录数', (x) => `${x.plans.length} 条`],
+      ['线路宣称', (x) => x.lineType],
+      ['设备限制', (x) => x.deviceLimit],
+      ['退款政策', (x) => x.refundPolicy],
+      ['历史优惠码', (x) => x.couponCode || '暂无记录'],
+      ['独立实测状态', () => '待测试'],
+      ['已知冲突项', (x) => x.knownConflicts.length > 0 ? `${x.knownConflicts.length} 项冲突已标明` : '无或待核验'],
+      ['档案与入口', (x) => `<a href="${x.reviewUrl}">查看档案</a> ｜ <a href="${x.officialEntry}" target="_blank" rel="noopener noreferrer">官方入口↗</a>`],
+    ];
+
+    tbody.innerHTML = rows
+      .map(
+        ([label, fn]) =>
+          `<tr><th>${label}</th><td>${fn(a)}</td><td>${fn(b)}</td><td>${fn(c)}</td></tr>`
+      )
+      .join('');
+  }
+
+  [selA, selB, selC].forEach((el) => el?.addEventListener('change', renderCompare));
+  renderCompare();
+</script>
+
+<style>
+  .page-wrap { padding-block: 28px 56px; }
+  .page-header { margin-bottom: 24px; }
+  .page-header h1 { margin: 10px 0 8px; font-size: clamp(24px, 3.5vw, 34px); }
+  .page-header p { margin: 0; color: var(--text-secondary); }
+  .cmp-controls {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    padding: 18px;
+    margin-bottom: 20px;
+  }
+  .cmp-controls label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--text-muted); }
+  .cmp-controls select {
+    min-height: 44px;
+    padding: 8px 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: #ffffff;
+    font-size: 14px;
+  }
+  @media (min-width: 720px) {
+    .cmp-controls { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+</style>

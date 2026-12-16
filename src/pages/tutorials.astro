@@ -1,0 +1,81 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import { CLIENTS } from '../data/clients';
+---
+
+<BaseLayout
+  title="梯子使用教程中心｜Windows、macOS、iOS、Android 订阅导入指南"
+  description="梯子察使用教程中心：汇集 Windows Clash Verge Rev、macOS、iOS Shadowrocket、Android Clash Meta 与 OpenWrt 订阅导入与基础配置教程。"
+  canonicalPath="/tutorials/"
+>
+  <div class="container page-wrap">
+    <Breadcrumb items={[{ label: '使用教程' }]} />
+
+    <header class="page-header">
+      <span class="badge badge-blue">全平台教程索引</span>
+      <h1>梯子使用教程：下载、订阅导入与系统代理配置</h1>
+      <p>所有教程均注明适用平台与官方下载来源，配置示例使用脱敏占位符，不暴露任何真实订阅令牌。</p>
+    </header>
+
+    <div class="tut-grid">
+      <article class="card tut-card">
+        <span class="badge badge-neutral">Windows / macOS / Linux</span>
+        <h2><a href="/articles/clash-verge-rev-complete-tutorial/">Clash Verge Rev 从安装到 TUN 模式配置全教程</a></h2>
+        <p>涵盖官方 GitHub 下载核对、订阅链接导入、规则模式与 TUN 服务模式开启步骤。</p>
+      </article>
+
+      <article class="card tut-card">
+        <span class="badge badge-neutral">iOS / iPadOS</span>
+        <h2><a href="/articles/shadowrocket-ios-setup-guide/">Shadowrocket（小火箭）iOS 订阅导入与按需连接设置</a></h2>
+        <p>说明非大陆区 Apple ID 下载注意事项、扫码/剪贴板导入订阅及规则分流配置。</p>
+      </article>
+
+      <article class="card tut-card">
+        <span class="badge badge-neutral">Android</span>
+        <h2><a href="/articles/android-clash-meta-and-v2rayng-guide/">Android 端 Clash Meta 与 v2rayNG 配置与防后台杀进程</a></h2>
+        <p>对比 Mihomo 与 Xray 客户端差异，解决锁屏断连与分应用代理问题。</p>
+      </article>
+
+      <article class="card tut-card">
+        <span class="badge badge-neutral">OpenWrt 软路由</span>
+        <h2><a href="/articles/openclash-openwrt-transparent-proxy/">OpenWrt 软路由 OpenClash 透明代理与 DNS 避坑</a></h2>
+        <p>解释 Fake-IP 与 Redir-Host 差异、DHCP 网关下发及故障回退方案。</p>
+      </article>
+    </div>
+
+    <section class="card tut-clients" aria-label="核心客户端快速直达">
+      <h2>按客户端查看官方来源与兼容参数</h2>
+      <div class="tc-list">
+        {CLIENTS.map((c) => (
+          <a href={`/clients/${c.slug}/`} class="tc-pill">{c.name}</a>
+        ))}
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .page-wrap { padding-block: 28px 56px; }
+  .page-header { margin-bottom: 24px; }
+  .page-header h1 { margin: 10px 0 8px; font-size: clamp(24px, 3.5vw, 34px); }
+  .page-header p { margin: 0; color: var(--text-secondary); }
+  .tut-grid { display: grid; grid-template-columns: 1fr; gap: 16px; margin-bottom: 24px; }
+  .tut-card { padding: 20px; }
+  .tut-card h2 { margin: 10px 0 8px; font-size: 18px; }
+  .tut-card p { margin: 0; font-size: 14px; color: var(--text-secondary); }
+  .tut-clients { padding: 20px; }
+  .tut-clients h2 { margin: 0 0 12px; font-size: 17px; }
+  .tc-list { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tc-pill {
+    padding: 6px 12px;
+    background: var(--bg-paper);
+    border: 1px solid var(--border-silver);
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 500;
+  }
+  @media (min-width: 720px) {
+    .tut-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>

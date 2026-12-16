@@ -1,0 +1,32 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+---
+
+<BaseLayout
+  title="隐私政策｜梯子察 tizix.mom"
+  description="梯子察隐私政策：说明静态网站架构、无访客端账号系统、本地交互工具数据不上传以及订阅凭据保护原则。"
+  canonicalPath="/privacy/"
+>
+  <div class="container page-wrap">
+    <Breadcrumb items={[{ label: '隐私政策' }]} />
+    <article class="card legal-card prose">
+      <h1>隐私政策</h1>
+      <p>更新日期：2026-12-16</p>
+      <p>梯子察（tizix.mom）采用静态网站架构建设，不设访客注册登录系统，不收集用户的个人身份信息、手机号、订阅链接或支付凭据。</p>
+      <h2>本地计算与检索</h2>
+      <ul>
+        <li>本站提供的流量成本计算器、月付与年付对比、品牌筛选、故障诊断树及 Pagefind 全文搜索均在您的浏览器本地执行，不会向第三方发送输入参数。</li>
+        <li>内容更新提示条仅使用浏览器 `sessionStorage` 记录您是否点击关闭提示，不追踪跨站浏览行为。</li>
+      </ul>
+      <h2>敏感凭据保护</h2>
+      <p>请勿在任何反馈或外部群聊中发送您的个人代理订阅 URL、账号密码、Token 或未脱敏日志。</p>
+    </article>
+  </div>
+</BaseLayout>
+
+<style>
+  .page-wrap { padding-block: 28px 56px; max-width: 880px; }
+  .legal-card { padding: 26px; }
+  .legal-card h1 { margin-top: 0; }
+</style>

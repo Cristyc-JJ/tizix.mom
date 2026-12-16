@@ -1,0 +1,74 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import NetworkPathDiagram from '../components/NetworkPathDiagram.astro';
+---
+
+<BaseLayout
+  title="网络技术知识库｜IEPL、IPLC、BGP、协议原理与AI网络百科"
+  description="梯子察中文网络技术百科：系统讲解 IEPL、IPLC、BGP 中转、直连、VLESS、Trojan、Hysteria2、Fake-IP、DNS 与 AI 长连接原理。"
+  canonicalPath="/knowledge/"
+>
+  <div class="container page-wrap">
+    <Breadcrumb items={[{ label: '网络知识库' }]} />
+
+    <header class="page-header">
+      <span class="badge badge-cyan">网络技术百科</span>
+      <h1>网络线路、代理协议与 AI 网络知识库</h1>
+      <p>用可验证的工程原理解释跨境代理中的常见概念，不将营销术语直接等同于实测性能。</p>
+    </header>
+
+    <NetworkPathDiagram />
+
+    <div class="kb-grid">
+      <section class="card kb-card">
+        <h2>线路架构百科</h2>
+        <ul>
+          <li><a href="/articles/iepl-vs-iplc-vs-bgp-explained/">IEPL、IPLC 与 BGP 中转线路有什么区别？</a></li>
+          <li><a href="/articles/direct-vs-relay-network-latency/">公网直连与国内中转入口的延迟与晚高峰差异</a></li>
+          <li><a href="/articles/native-ip-vs-datacenter-ip/">原生 IP、住宅 IP 与机房 IP 的归属与风控边界</a></li>
+        </ul>
+      </section>
+
+      <section class="card kb-card">
+        <h2>代理协议与内核</h2>
+        <ul>
+          <li><a href="/articles/vless-trojan-hysteria2-comparison/">VLESS、Trojan、Hysteria2 与 Shadowsocks 协议对比</a></li>
+          <li><a href="/articles/mihomo-vs-sing-box-core-guide/">Mihomo 与 sing-box 两大现代代理内核定位差异</a></li>
+          <li><a href="/articles/fake-ip-and-dns-leak-prevention/">Fake-IP、Redir-Host 与 DNS 防泄漏原理解析</a></li>
+        </ul>
+      </section>
+
+      <section class="card kb-card">
+        <h2>AI 与流媒体网络</h2>
+        <ul>
+          <li><a href="/articles/ai-coding-long-connection-network-guide/">ChatGPT、Claude Code 与 Codex 长连接网络需求</a></li>
+          <li><a href="/articles/streaming-4k-bandwidth-and-region-rules/">流媒体 4K 缓冲带宽计算与地区版权规则</a></li>
+        </ul>
+      </section>
+
+      <section class="card kb-card">
+        <h2>故障与安全边界</h2>
+        <ul>
+          <li><a href="/troubleshooting/">交互式故障诊断树（超时/订阅/DNS/晚高峰）</a></li>
+          <li><a href="/articles/how-to-verify-airport-risks-and-backups/">如何理性核验机场异常与做好配置迁移备份</a></li>
+        </ul>
+      </section>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .page-wrap { padding-block: 28px 56px; }
+  .page-header { margin-bottom: 20px; }
+  .page-header h1 { margin: 10px 0 8px; font-size: clamp(24px, 3.5vw, 34px); }
+  .page-header p { margin: 0; color: var(--text-secondary); }
+  .kb-grid { display: grid; grid-template-columns: 1fr; gap: 16px; margin-top: 24px; }
+  .kb-card { padding: 20px; }
+  .kb-card h2 { margin: 0 0 10px; font-size: 18px; }
+  .kb-card ul { margin: 0; padding-left: 18px; font-size: 14px; }
+  .kb-card li { margin-bottom: 6px; }
+  @media (min-width: 720px) {
+    .kb-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>

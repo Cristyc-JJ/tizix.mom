@@ -1,0 +1,163 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import { CLIENTS } from '../../data/clients';
+---
+
+<BaseLayout
+  title="代理客户端中心｜Windows、macOS、iOS、Android、OpenWrt 客户端选择指南"
+  description="梯子察客户端中心：提供按平台、内核与订阅格式筛选的互动客户端选择指南，收录 Clash Verge Rev、Shadowrocket、v2rayN、FlClash、Hiddify、Karing、OpenClash 等官方项目来源。"
+  canonicalPath="/clients/"
+>
+  <div class="container page-wrap">
+    <Breadcrumb items={[{ label: '客户端中心' }]} />
+
+    <header class="page-header">
+      <span class="badge badge-blue">互动工具 #6 · 客户端选择指南</span>
+      <h1>代理客户端中心与官方项目目录</h1>
+      <p>
+        严格区分 GUI 图形客户端、底层代理内核（Mihomo / sing-box）与路由器插件（OpenClash）。所有软件仅索引官方 GitHub 仓库或 App Store 页面，不提供来源不明的安装包。
+      </p>
+    </header>
+
+    <!-- 工具 #6：客户端选择指南 -->
+    <section class="card cli-filter" aria-label="客户端选择指南">
+      <div class="cf-controls">
+        <label>
+          <span>目标设备系统</span>
+          <select id="c-plat">
+            <option value="all">全部平台</option>
+            <option value="Windows">Windows</option>
+            <option value="macOS">macOS</option>
+            <option value="iOS">iOS / iPadOS</option>
+            <option value="Android">Android</option>
+            <option value="Linux">Linux</option>
+            <option value="OpenWrt">OpenWrt 软路由</option>
+          </select>
+        </label>
+        <label>
+          <span>软件类别</span>
+          <select id="c-kind">
+            <option value="all">全部类别</option>
+            <option value="GUI">GUI 图形客户端</option>
+            <option value="core">底层代理内核</option>
+            <option value="router-plugin">路由器插件</option>
+          </select>
+        </label>
+        <label>
+          <span>订阅格式兼容</span>
+          <select id="c-fmt">
+            <option value="all">不限格式</option>
+            <option value="Clash">Clash / Mihomo YAML</option>
+            <option value="Base64">Base64 通用订阅</option>
+            <option value="sing-box">sing-box JSON</option>
+          </select>
+        </label>
+      </div>
+      <div class="cf-status mono" id="c-count">显示 {CLIENTS.length} / {CLIENTS.length} 项</div>
+    </section>
+
+    <div id="cli-grid" class="cli-grid">
+      {CLIENTS.map((c) => (
+        <article
+          class="cli-card card"
+          data-plats={c.platforms.join(',')}
+          data-kind={c.kind}
+          data-fmts={c.subscriptionFormats.join(',')}
+        >
+          <div class="cc-top">
+            <span class="badge badge-blue">{c.kind === 'GUI' ? 'GUI客户端' : c.kind === 'core' ? '代理内核' : '路由器插件'}</span>
+            <span class="badge badge-ok">{c.maintenanceStatus}</span>
+          </div>
+          <h2><a href={`/clients/${c.slug}/`}>{c.name}</a></h2>
+          <p class="cc-summary">{c.summary}</p>
+          <dl class="cc-meta">
+            <div><dt>支持平台</dt><dd>{c.platforms.join(' / ')}</dd></div>
+            <div><dt>核心/内核</dt><dd>{c.cores.join('、')}</dd></div>
+            <div><dt>订阅格式</dt><dd>{c.subscriptionFormats.join('、')}</dd></div>
+          </dl>
+          <div class="cc-actions">
+            <a href={`/clients/${c.slug}/`} class="btn btn-secondary">查看档案与教程</a>
+            {c.repository && (
+              <a href={c.repository} target="_blank" rel="noopener noreferrer" class="btn btn-primary">GitHub 官方 ↗</a>
+            )}
+            {!c.repository && c.storeUrl && (
+              <a href={c.storeUrl} target="_blank" rel="noopener noreferrer" class="btn btn-primary">App Store ↗</a>
+            )}
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  const platEl = document.getElementById('c-plat') as HTMLSelectElement | null;
+  const kindEl = document.getElementById('c-kind') as HTMLSelectElement | null;
+  const fmtEl = document.getElementById('c-fmt') as HTMLSelectElement | null;
+  const countEl = document.getElementById('c-count');
+  const cards = Array.from(document.querySelectorAll('#cli-grid .cli-card')) as HTMLElement[];
+
+  function filterClients() {
+    const p = platEl?.value || 'all';
+    const k = kindEl?.value || 'all';
+    const f = fmtEl?.value || 'all';
+    let shown = 0;
+
+    cards.forEach((card) => {
+      const okP = p === 'all' || (card.dataset.plats || '').includes(p);
+      const okK = k === 'all' || card.dataset.kind === k;
+      const okF = f === 'all' || (card.dataset.fmts || '').includes(f);
+      const show = okP && okK && okF;
+      card.hidden = !show;
+      if (show) shown += 1;
+    });
+
+    if (countEl) countEl.textContent = `显示 ${shown} / ${cards.length} 项`;
+  }
+
+  [platEl, kindEl, fmtEl].forEach((el) => el?.addEventListener('change', filterClients));
+</script>
+
+<style>
+  .page-wrap { padding-block: 28px 56px; }
+  .page-header { margin-bottom: 22px; }
+  .page-header h1 { margin: 10px 0 8px; font-size: clamp(24px, 3.5vw, 34px); }
+  .page-header p { margin: 0; color: var(--text-secondary); max-width: 74ch; }
+  .cli-filter { padding: 18px; margin-bottom: 22px; }
+  .cf-controls { display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 10px; }
+  .cf-controls label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--text-muted); }
+  .cf-controls select {
+    min-height: 44px;
+    padding: 8px 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: #ffffff;
+    font-size: 14px;
+  }
+  .cf-status { font-size: 13px; color: var(--brand-blue); font-weight: 600; }
+  .cli-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+  .cli-card { padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+  .cc-top { display: flex; justify-content: space-between; gap: 8px; }
+  .cli-card h2 { margin: 0; font-size: 19px; }
+  .cc-summary { margin: 0; font-size: 14px; color: var(--text-secondary); }
+  .cc-meta {
+    margin: 4px 0;
+    padding: 10px;
+    background: var(--bg-paper);
+    border-radius: var(--radius-sm);
+    display: grid;
+    gap: 6px;
+    font-size: 12px;
+  }
+  .cc-meta dt { color: var(--text-muted); font-size: 11px; }
+  .cc-meta dd { margin: 0; font-weight: 600; color: var(--text-graphite); }
+  .cc-actions { margin-top: auto; display: flex; flex-wrap: wrap; gap: 8px; }
+  @media (min-width: 720px) {
+    .cf-controls { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .cli-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (min-width: 1060px) {
+    .cli-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+</style>

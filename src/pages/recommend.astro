@@ -1,0 +1,257 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import BrandLogo from '../components/BrandLogo.astro';
+import { BRANDS, PRIMARY_BRAND } from '../data/brands';
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: '梯子推荐中心｜2026—2027梯子选择与品牌筛选',
+  url: 'https://tizix.mom/recommend/',
+};
+---
+
+<BaseLayout
+  title="梯子推荐｜2026—2027好用的梯子选型与品牌筛选"
+  description="梯子察梯子推荐中心：提供边缘节点重点主推档案、十二家品牌主动筛选工具（按周期、预算、资料状态筛选）、月付试错与避坑原则。"
+  canonicalPath="/recommend/"
+  jsonLd={schema}
+>
+  <div class="container page-wrap">
+    <Breadcrumb items={[{ label: '梯子推荐' }]} />
+
+    <header class="rec-header">
+      <span class="badge badge-blue">核心业务线 A · 消费决策</span>
+      <h1>梯子推荐中心：基于真实档案的选型与主动筛选</h1>
+      <p>
+        选梯子的核心不是盲从“最强榜单”，而是先核对自身预算、每月流量消耗、终端设备与退款条款。全站唯一重点商业主推为<strong>边缘节点 EdgeNova</strong>，其余 11 家作为独立收录评测对象提供对照。
+      </p>
+    </header>
+
+    <!-- 唯一重点主推 -->
+    <section class="primary-pick card" aria-label="唯一重点主推品牌">
+      <div class="pp-left">
+        <span class="badge badge-blue">唯一重点商业主推</span>
+        <div style="margin: 10px 0;">
+          <BrandLogo src={PRIMARY_BRAND.logo} alt={PRIMARY_BRAND.brandName} brandName={PRIMARY_BRAND.brandName} logoStatus={PRIMARY_BRAND.logoStatus} />
+        </div>
+        <h2>边缘节点 EdgeNova</h2>
+        <p>{PRIMARY_BRAND.intro}</p>
+      </div>
+      <div class="pp-right">
+        <ul class="pp-stats">
+          <li>月付入门：<strong class="mono">¥15 / 月（50GB）</strong></li>
+          <li>年付入门：<strong class="mono">¥98 / 年（45GB/月）</strong></li>
+          <li>不限时包：<strong class="mono">100G ¥100 / 450G ¥399</strong></li>
+          <li>独立实测：<strong>待测试</strong>（已标明重置规则冲突）</li>
+        </ul>
+        <div class="pp-btns">
+          <a href={PRIMARY_BRAND.officialEntry} target="_blank" rel="noopener noreferrer" class="btn btn-primary">官方注册入口</a>
+          <a href={PRIMARY_BRAND.reviewUrl} class="btn btn-secondary">查看24条套餐</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 互动工具 1：梯子品牌主动筛选器 -->
+    <section class="filter-tool card" aria-label="梯子品牌主动筛选器">
+      <div class="ft-head">
+        <div>
+          <h2>互动工具：梯子品牌条件筛选</h2>
+          <p>由您主动按周期、预算上限与资料核验状态筛选，不做智能匹配或隐藏原始数据。</p>
+        </div>
+        <span id="filter-count" class="badge badge-neutral mono">显示 {BRANDS.length} / {BRANDS.length} 家</span>
+      </div>
+
+      <div class="ft-controls">
+        <label class="ft-field">
+          <span>资料状态</span>
+          <select id="f-status">
+            <option value="all">全部品牌（12家）</option>
+            <option value="documented">已收录历史套餐（7家）</option>
+            <option value="pending">待核验品牌（5家）</option>
+          </select>
+        </label>
+
+        <label class="ft-field">
+          <span>计费周期支持</span>
+          <select id="f-cycle">
+            <option value="all">不限周期</option>
+            <option value="月付">含月付</option>
+            <option value="年付">含年付</option>
+            <option value="一次性">含一次性不限时</option>
+          </select>
+        </label>
+
+        <label class="ft-field">
+          <span>月付入门上限</span>
+          <select id="f-budget">
+            <option value="all">不限预算</option>
+            <option value="15">¥15 及以内</option>
+            <option value="20">¥20 及以内</option>
+          </select>
+        </label>
+
+        <button type="button" id="f-reset" class="btn btn-secondary">重置筛选</button>
+      </div>
+
+      <div id="filter-grid" class="ft-grid">
+        {BRANDS.map((b) => {
+          const cycles = [...new Set(b.plans.map((p) => p.billingCycle))].join(',');
+          const docState = b.plans.length > 0 ? 'documented' : 'pending';
+          return (
+            <article
+              class="ft-card card"
+              data-doc={docState}
+              data-cycles={cycles}
+              data-minm={b.lowestMonthlyPrice ?? ''}
+            >
+              <div class="ftc-top">
+                <BrandLogo src={b.logo} alt={b.brandName} brandName={b.brandName} logoStatus={b.logoStatus} compact />
+                {b.isPrimaryFeatured && <span class="badge badge-blue">重点主推</span>}
+              </div>
+              <h3><a href={b.reviewUrl}>{b.brandName}</a></h3>
+              <p class="ftc-line">{b.lineType}</p>
+              <div class="ftc-price mono">
+                {b.lowestMonthlyPrice !== null ? `月付 ¥${b.lowestMonthlyPrice} 起` : '套餐待核验'}
+                {b.lowestAnnualPrice !== null ? ` · 年付 ¥${b.lowestAnnualPrice} 起` : ''}
+              </div>
+              <div class="ftc-links">
+                <a href={b.reviewUrl}>完整档案</a>
+                <a href={b.officialEntry} target="_blank" rel="noopener noreferrer">官方入口 ↗</a>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+      <p id="filter-empty" class="ft-empty" hidden>当前筛选条件下没有匹配品牌，请放宽条件或点击「重置筛选」。</p>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  const statusEl = document.getElementById('f-status') as HTMLSelectElement | null;
+  const cycleEl = document.getElementById('f-cycle') as HTMLSelectElement | null;
+  const budgetEl = document.getElementById('f-budget') as HTMLSelectElement | null;
+  const resetBtn = document.getElementById('f-reset');
+  const countEl = document.getElementById('filter-count');
+  const emptyEl = document.getElementById('filter-empty');
+  const cards = Array.from(document.querySelectorAll('#filter-grid .ft-card')) as HTMLElement[];
+
+  function applyFilter() {
+    const st = statusEl?.value || 'all';
+    const cy = cycleEl?.value || 'all';
+    const bg = budgetEl?.value || 'all';
+    let shown = 0;
+
+    cards.forEach((card) => {
+      const doc = card.dataset.doc || '';
+      const cycles = (card.dataset.cycles || '').split(',');
+      const minm = card.dataset.minm ? Number(card.dataset.minm) : null;
+
+      let ok = true;
+      if (st !== 'all' && doc !== st) ok = false;
+      if (cy !== 'all' && !cycles.includes(cy)) ok = false;
+      if (bg !== 'all') {
+        const limit = Number(bg);
+        if (minm === null || minm > limit) ok = false;
+      }
+
+      card.hidden = !ok;
+      if (ok) shown += 1;
+    });
+
+    if (countEl) countEl.textContent = `显示 ${shown} / ${cards.length} 家`;
+    if (emptyEl) emptyEl.hidden = shown > 0;
+  }
+
+  statusEl?.addEventListener('change', applyFilter);
+  cycleEl?.addEventListener('change', applyFilter);
+  budgetEl?.addEventListener('change', applyFilter);
+  resetBtn?.addEventListener('click', () => {
+    if (statusEl) statusEl.value = 'all';
+    if (cycleEl) cycleEl.value = 'all';
+    if (budgetEl) budgetEl.value = 'all';
+    applyFilter();
+  });
+</script>
+
+<style>
+  .page-wrap { padding-block: 28px 56px; }
+  .rec-header { margin-bottom: 24px; }
+  .rec-header h1 { margin: 10px 0 8px; font-size: clamp(24px, 3.5vw, 34px); }
+  .rec-header p { margin: 0; color: var(--text-secondary); max-width: 72ch; }
+  .primary-pick {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 20px;
+    padding: 22px;
+    border: 2px solid var(--brand-blue);
+    background: linear-gradient(135deg, #ffffff 0%, #eff6ff 100%);
+    margin-bottom: 28px;
+  }
+  .primary-pick h2 { margin: 0 0 8px; font-size: 22px; }
+  .primary-pick p { margin: 0; font-size: 14px; color: var(--text-secondary); }
+  .pp-stats { margin: 0 0 16px; padding-left: 18px; font-size: 14px; }
+  .pp-stats li { margin-bottom: 6px; }
+  .pp-btns { display: flex; flex-wrap: wrap; gap: 10px; }
+
+  .filter-tool { padding: 22px; }
+  .ft-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .ft-head h2 { margin: 0 0 4px; font-size: 20px; }
+  .ft-head p { margin: 0; font-size: 13px; color: var(--text-muted); }
+  .ft-controls {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    align-items: end;
+    padding: 14px;
+    background: var(--bg-paper);
+    border: 1px solid var(--border-silver);
+    border-radius: var(--radius-sm);
+    margin-bottom: 18px;
+  }
+  .ft-field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--text-muted); }
+  .ft-field select {
+    min-height: 44px;
+    padding: 8px 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: #ffffff;
+    font-size: 14px;
+    color: var(--text-graphite);
+  }
+  .ft-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  .ft-card { padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+  .ftc-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .ft-card h3 { margin: 0; font-size: 17px; }
+  .ftc-line { margin: 0; font-size: 12px; color: var(--text-muted); }
+  .ftc-price { font-size: 14px; font-weight: 700; color: var(--brand-blue); }
+  .ftc-links {
+    margin-top: auto;
+    padding-top: 8px;
+    border-top: 1px solid var(--border-silver);
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .ft-empty { padding: 20px; text-align: center; color: var(--text-muted); }
+
+  @media (min-width: 640px) {
+    .ft-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ft-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (min-width: 960px) {
+    .primary-pick { grid-template-columns: 1.35fr 1fr; }
+    .ft-controls { grid-template-columns: 1fr 1fr 1fr auto; }
+    .ft-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+</style>

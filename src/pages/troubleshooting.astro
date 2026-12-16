@@ -1,0 +1,202 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+---
+
+<BaseLayout
+  title="梯子故障排查交互诊断流程｜节点超时、订阅失败、DNS异常"
+  description="梯子察互动故障排查工具：按低风险可逆步骤诊断节点全部超时、订阅更新失败、系统代理残留、DNS解析异常与晚高峰卡顿。"
+  canonicalPath="/troubleshooting/"
+>
+  <div class="container page-wrap">
+    <Breadcrumb items={[{ label: '故障排查' }]} />
+
+    <header class="page-header">
+      <span class="badge badge-warn">互动工具 #7 · 故障诊断树</span>
+      <h1>梯子故障排查与分步诊断流程</h1>
+      <p>
+        出现节点超时或打不开网页时，请先从低风险、可逆的本地检查开始，勿轻易定性为品牌跑路，也不要向任何公开平台发送完整订阅链接或密码。
+      </p>
+    </header>
+
+    <!-- 工具 #7：互动故障诊断树 -->
+    <section class="card diag-box" aria-label="互动故障诊断工具">
+      <h2>第一步：选择当前遇到的主要症状</h2>
+      <div class="sym-buttons" role="tablist" aria-label="故障症状选择">
+        <button type="button" class="btn btn-primary sym-btn" data-sym="timeout">所有节点全部超时</button>
+        <button type="button" class="btn btn-secondary sym-btn" data-sym="sub">订阅更新 / 导入失败</button>
+        <button type="button" class="btn btn-secondary sym-btn" data-sym="dns">测速有延迟但打不开网页</button>
+        <button type="button" class="btn btn-secondary sym-btn" data-sym="peak">晚高峰严重卡顿丢包</button>
+      </div>
+
+      <div id="diag-output" class="diag-output" aria-live="polite"></div>
+    </section>
+
+    <section class="card safety-box" aria-label="隐私与安全边界提醒">
+      <h2>排障安全边界（必读）</h2>
+      <ul>
+        <li>切勿在公开群聊或页面粘贴包含个人 Token 的完整订阅 URL、账号密码或支付凭据。</li>
+        <li>若怀疑订阅链接泄露，请立即前往服务商官方用户面板执行「重置订阅链接」。</li>
+        <li>单一用户或单一运营商连接异常不等于全站停运，建议先切换手机热点交叉测试。</li>
+      </ul>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  const guides: Record<string, { title: string; steps: { check: string; pass: string; fail: string }[] }> = {
+    timeout: {
+      title: '诊断路径：所有节点全部超时（Timeout）',
+      steps: [
+        {
+          check: '1. 核对设备系统时间是否与北京时间误差在 90 秒以内',
+          pass: '时间准确 → 进入第 2 步',
+          fail: '时间偏差过大 → 开启系统「自动设置时间」后立即重连（VMess/TLS 依赖时间同步）',
+        },
+        {
+          check: '2. 登录服务商官方面板核对套餐有效期与剩余流量',
+          pass: '未过期且有余量 → 进入第 3 步',
+          fail: '已到期或流量耗尽 → 续费、购买重置包或切换备用订阅',
+        },
+        {
+          check: '3. 切换手机 4G/5G 热点测试同一节点',
+          pass: '热点可连接 → 属于原本地宽带/校园网端口或 DNS 限制，尝试切换 443 端口 TCP/TLS 节点',
+          fail: '热点也全部超时 → 更新一次订阅链接，或查阅服务商官方公告是否正在维护',
+        },
+      ],
+    },
+    sub: {
+      title: '诊断路径：订阅更新或导入失败',
+      steps: [
+        {
+          check: '1. 确认复制的订阅格式与当前客户端匹配（Clash YAML vs Base64）',
+          pass: '格式一致 → 进入第 2 步',
+          fail: '格式不匹配 → 在官方面板复制对应客户端专属格式（如 Clash 选 Clash 链接）',
+        },
+        {
+          check: '2. 尝试在客户端设置中开启「通过代理更新订阅」或切换 UA',
+          pass: '更新成功 → 完成',
+          fail: '仍提示连接重置 → 说明当前订阅域名被本地网络阻断，先连接任意可用节点或用手机热点拉取后再切回',
+        },
+      ],
+    },
+    dns: {
+      title: '诊断路径：测速有延迟但浏览器打不开网页',
+      steps: [
+        {
+          check: '1. 检查浏览器是否同时启用了 SwitchyOmega 等冲突代理插件',
+          pass: '无冲突插件 → 进入第 2 步',
+          fail: '存在冲突 → 将浏览器插件切换为「系统代理」或停用多余扩展',
+        },
+        {
+          check: '2. 检查客户端是否处于「规则模式」且系统代理已开启（或启用 TUN 模式）',
+          pass: '已正确接管 → 进入第 3 步',
+          fail: '未开启接管 → 打开「系统代理」开关或以管理员权限启用 TUN',
+        },
+        {
+          check: '3. 切换客户端 DNS 模式（Fake-IP 与 Redir-Host 切换）并刷新本地 DNS 缓存',
+          pass: '网页恢复加载 → 完成',
+          fail: '仅特定海外站点打不开 → 更换其他地区节点排除目标站点封锁',
+        },
+      ],
+    },
+    peak: {
+      title: '诊断路径：晚高峰（20:00—23:00）卡顿与丢包',
+      steps: [
+        {
+          check: '1. 使用真实吞吐量或大文件下载验证是否本地宽带自身拥塞',
+          pass: '国内直连正常，仅跨境慢 → 进入第 2 步',
+          fail: '本地直连也丢包 → 检查路由器负载、Wi-Fi 干扰或改用有线连接',
+        },
+        {
+          check: '2. 避开高负载热门香港节点，改测日本、新加坡或低倍率中转入口',
+          pass: '速率恢复 → 保存为晚高峰备用策略组',
+          fail: '多地区均严重丢包 → 评估服务商晚高峰负载表现，准备月付备用线路',
+        },
+      ],
+    },
+  };
+
+  const outEl = document.getElementById('diag-output');
+  const btns = Array.from(document.querySelectorAll('.sym-btn')) as HTMLButtonElement[];
+
+  function renderDiag(key: string) {
+    const g = guides[key] || guides.timeout;
+    if (!outEl) return;
+    outEl.innerHTML = `
+      <h3>${g.title}</h3>
+      <ol class="diag-steps">
+        ${g.steps
+          .map(
+            (s) => `
+          <li>
+            <strong>${s.check}</strong>
+            <div class="branch-grid">
+              <div class="b-ok"><span>符合预期：</span>${s.pass}</div>
+              <div class="b-fix"><span>异常分支：</span>${s.fail}</div>
+            </div>
+          </li>
+        `
+          )
+          .join('')}
+      </ol>
+    `;
+  }
+
+  btns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      btns.forEach((b) => {
+        b.classList.remove('btn-primary');
+        b.classList.add('btn-secondary');
+      });
+      btn.classList.remove('btn-secondary');
+      btn.classList.add('btn-primary');
+      renderDiag(btn.dataset.sym || 'timeout');
+    });
+  });
+
+  renderDiag('timeout');
+</script>
+
+<style>
+  .page-wrap { padding-block: 28px 56px; max-width: 920px; }
+  .page-header { margin-bottom: 22px; }
+  .page-header h1 { margin: 10px 0 8px; font-size: clamp(24px, 3.5vw, 34px); }
+  .page-header p { margin: 0; color: var(--text-secondary); }
+  .diag-box { padding: 22px; margin-bottom: 20px; }
+  .diag-box h2 { margin: 0 0 12px; font-size: 18px; }
+  .sym-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+  .diag-output {
+    padding: 16px;
+    background: var(--bg-paper);
+    border: 1px solid var(--border-silver);
+    border-radius: var(--radius-sm);
+  }
+  .diag-output :global(h3) { margin: 0 0 12px; font-size: 16px; }
+  .diag-output :global(.diag-steps) { margin: 0; padding-left: 18px; display: grid; gap: 14px; }
+  .diag-output :global(.branch-grid) {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+    margin-top: 6px;
+    font-size: 13px;
+  }
+  .diag-output :global(.b-ok) {
+    padding: 8px 10px;
+    background: var(--status-ok-bg);
+    border-radius: 6px;
+    color: var(--status-ok);
+  }
+  .diag-output :global(.b-fix) {
+    padding: 8px 10px;
+    background: var(--status-warn-bg);
+    border-radius: 6px;
+    color: var(--status-warn);
+  }
+  .safety-box { padding: 20px; background: var(--status-conflict-bg); border-color: #fecaca; }
+  .safety-box h2 { margin: 0 0 8px; font-size: 17px; color: #7f1d1d; }
+  .safety-box ul { margin: 0; padding-left: 18px; font-size: 14px; color: #7f1d1d; }
+  @media (min-width: 640px) {
+    .diag-output :global(.branch-grid) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>

@@ -1,0 +1,34 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+---
+
+<BaseLayout
+  title="内容纠错机制｜梯子察 tizix.mom"
+  description="梯子察内容纠错说明：了解如何核对品牌价格冲突、报告客户端过时版本或错误链接，以及本站的更正记录规则。"
+  canonicalPath="/corrections/"
+>
+  <div class="container page-wrap">
+    <Breadcrumb items={[{ label: '内容纠错' }]} />
+    <article class="card legal-card prose">
+      <h1>内容纠错机制</h1>
+      <p>更新日期：2026-12-16</p>
+      <p>梯子察对品牌套餐价格、流量额度、优惠码、客户端版本及官方链接实行可追溯更正机制。</p>
+      <h2>已主动标注的冲突项</h2>
+      <ul>
+        <li><strong>边缘节点 EdgeNova：</strong>450G 不限时重置正文 90 元与 9 折规则存在冲突；优惠码由历史 TH888 变更为 xk808。</li>
+        <li><strong>极连云：</strong>不限时套餐卡片 399 元与正文 680 元冲突；进阶与尊享部分周期价格倒挂。</li>
+        <li><strong>速界 SuJie：</strong>超速版（260GB vs 250GB）与光速版（550GB vs 499GB）口径冲突；超速年付 560 元高于两次半年付 540 元。</li>
+        <li><strong>快狸 KuaiLi：</strong>夜狸季付、小狸/灵狸半年付及部分年付相对短周期存在价格倒挂。</li>
+      </ul>
+      <h2>提交纠错说明</h2>
+      <p>若发现任何页面存在价格变化、死链或事实疏漏，请前往 <a href="/contact/">联系我们</a> 页面查看反馈规范。重要更正将在保留历史快照的同时更新对应页面与 <a href="/updates/">更新记录</a>。</p>
+    </article>
+  </div>
+</BaseLayout>
+
+<style>
+  .page-wrap { padding-block: 28px 56px; max-width: 880px; }
+  .legal-card { padding: 26px; }
+  .legal-card h1 { margin-top: 0; }
+</style>

@@ -1,0 +1,264 @@
+---
+import { SITE_CONFIG } from '../config/site';
+
+const currentPath = Astro.url.pathname;
+---
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a href="/" class="brand-link" aria-label={`${SITE_CONFIG.siteName} 首页`}>
+      <img
+        src="/images/brand/tizix-logo.svg"
+        alt="梯子察 TiziX"
+        width="176"
+        height="38"
+        class="brand-logo"
+      />
+    </a>
+
+    <nav class="desktop-nav" aria-label="主导航">
+      <ul>
+        {SITE_CONFIG.nav.map((item) => {
+          const isActive =
+            item.href === '/' ? currentPath === '/' : currentPath.startsWith(item.href);
+          return (
+            <li>
+              <a
+                href={item.href}
+                class:list={['nav-link', { active: isActive }]}
+                aria-current={isActive ? 'page' : undefined}
+              >
+                {item.label}
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+
+    <div class="header-actions">
+      <a href="/search/" class="search-btn" aria-label="站内全文搜索">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="11" cy="11" r="8" />
+          <path d="m21 21-4.3-4.3" />
+        </svg>
+        <span class="search-label">搜索</span>
+      </a>
+
+      <button
+        type="button"
+        class="menu-toggle"
+        aria-expanded="false"
+        aria-controls="mobile-drawer"
+        aria-label="打开导航菜单"
+        id="mobile-menu-btn"
+      >
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <div id="mobile-drawer" class="mobile-drawer" hidden>
+    <div class="container drawer-inner">
+      <nav aria-label="移动端主导航">
+        <ul class="drawer-list">
+          {SITE_CONFIG.nav.map((item) => {
+            const isActive =
+              item.href === '/' ? currentPath === '/' : currentPath.startsWith(item.href);
+            return (
+              <li>
+                <a
+                  href={item.href}
+                  class:list={['drawer-link', { active: isActive }]}
+                  aria-current={isActive ? 'page' : undefined}
+                >
+                  {item.label}
+                </a>
+              </li>
+            );
+          })}
+          <li>
+            <a href="/compare/" class="drawer-link">品牌比较</a>
+          </li>
+          <li>
+            <a href="/guide/" class="drawer-link">梯子指南</a>
+          </li>
+          <li>
+            <a href="/tutorials/" class="drawer-link">使用教程</a>
+          </li>
+          <li>
+            <a href="/troubleshooting/" class="drawer-link">故障排查</a>
+          </li>
+          <li>
+            <a href="/faq/" class="drawer-link">常见问题</a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<script>
+  const btn = document.getElementById('mobile-menu-btn');
+  const drawer = document.getElementById('mobile-drawer');
+  if (btn && drawer) {
+    btn.addEventListener('click', () => {
+      const expanded = btn.getAttribute('aria-expanded') === 'true';
+      btn.setAttribute('aria-expanded', String(!expanded));
+      btn.setAttribute('aria-label', expanded ? '打开导航菜单' : '关闭导航菜单');
+      drawer.hidden = expanded;
+    });
+  }
+</script>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border-silver);
+  }
+  .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 64px;
+  }
+  .brand-link {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  .brand-logo {
+    width: 156px;
+    height: 34px;
+    object-fit: contain;
+  }
+  .desktop-nav {
+    display: none;
+  }
+  .desktop-nav ul {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .nav-link {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 10px;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    white-space: nowrap;
+  }
+  .nav-link:hover {
+    background: var(--bg-subtle);
+    color: var(--text-graphite);
+    text-decoration: none;
+  }
+  .nav-link.active {
+    background: var(--brand-blue-soft);
+    color: var(--brand-blue);
+    font-weight: 600;
+  }
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .search-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 0 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-silver);
+    background: var(--bg-paper);
+    color: var(--text-graphite);
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .search-btn:hover {
+    border-color: var(--brand-blue);
+    text-decoration: none;
+  }
+  .search-label {
+    display: none;
+  }
+  .menu-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--border-silver);
+    border-radius: var(--radius-sm);
+    background: var(--bg-glacier);
+    color: var(--text-graphite);
+    cursor: pointer;
+  }
+  .mobile-drawer {
+    border-top: 1px solid var(--border-silver);
+    background: var(--bg-glacier);
+    max-height: 75vh;
+    overflow-y: auto;
+  }
+  .drawer-inner {
+    padding-block: 12px 18px;
+  }
+  .drawer-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .drawer-link {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 8px 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-silver);
+    color: var(--text-graphite);
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .drawer-link.active {
+    background: var(--brand-blue-soft);
+    border-color: #bfdbfe;
+    color: var(--brand-blue);
+    font-weight: 600;
+  }
+  @media (min-width: 480px) {
+    .search-label {
+      display: inline;
+    }
+    .brand-logo {
+      width: 176px;
+      height: 38px;
+    }
+  }
+  @media (min-width: 1100px) {
+    .desktop-nav {
+      display: block;
+    }
+    .menu-toggle {
+      display: none;
+    }
+    .mobile-drawer {
+      display: none !important;
+    }
+  }
+</style>

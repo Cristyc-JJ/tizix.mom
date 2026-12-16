@@ -1,0 +1,374 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import BrandLogo from '../../components/BrandLogo.astro';
+import PlanLedger from '../../components/PlanLedger.astro';
+import EvidenceSummary from '../../components/EvidenceSummary.astro';
+import NetworkPathDiagram from '../../components/NetworkPathDiagram.astro';
+import { BRANDS } from '../../data/brands';
+import type { BrandRecord } from '../../types/brand';
+
+export function getStaticPaths() {
+  return BRANDS.map((brand) => ({
+    params: { slug: brand.slug },
+    props: { brand },
+  }));
+}
+
+const { brand } = Astro.props as { brand: BrandRecord };
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: brand.faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: f.a,
+    },
+  })),
+};
+
+const otherBrands = BRANDS.filter((b) => b.slug !== brand.slug).slice(0, 4);
+---
+
+<BaseLayout
+  title={`${brand.brandName}${brand.aliases[0] ? ` (${brand.aliases[0]})` : ''} 品牌档案、套餐价格与评测分析`}
+  description={`${brand.brandName}完整品牌档案：官方业务入口、${brand.plans.length}条套餐与计费周期、线路声明、支持客户端、退款政策、冲突核验及独立FAQ。`}
+  canonicalPath={brand.reviewUrl}
+  ogType="article"
+  modifiedTime={brand.verifiedAt}
+  jsonLd={faqSchema}
+>
+  <div class="container page-wrap">
+    <Breadcrumb items={[{ label: '品牌大全', href: '/brands/' }, { label: brand.brandName }]} />
+
+    <div class="brand-layout">
+      <article class="brand-main">
+        <!-- 品牌身份头图区 -->
+        <header class:list={['brand-hero card', { 'is-primary': brand.isPrimaryFeatured }]}>
+          <div class="bh-top">
+            <BrandLogo
+              src={brand.logo}
+              alt={`${brand.brandName} 品牌标识`}
+              brandName={brand.brandName}
+              logoStatus={brand.logoStatus}
+            />
+            <div class="bh-badges">
+              {brand.isPrimaryFeatured ? (
+                <span class="badge badge-blue">全站唯一重点商业主推</span>
+              ) : (
+                <span class="badge badge-neutral">收录评测品牌</span>
+              )}
+              <span class="badge badge-neutral">核对日期：{brand.verifiedAt}</span>
+            </div>
+          </div>
+
+          <h1>{brand.brandName}{brand.aliases.length > 0 ? `（${brand.aliases.join(' / ')}）` : ''} 品牌档案与评测分析</h1>
+          <p class="bh-pos">{brand.positioning}</p>
+          <p class="bh-intro">{brand.intro}</p>
+
+          <div class="bh-cta-row">
+            <a
+              href={brand.officialEntry}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-primary"
+            >
+              进入 {brand.brandName} 官方业务入口
+            </a>
+            <a href="/compare/" class="btn btn-secondary">与其他品牌横向对比</a>
+          </div>
+          <p class="bh-link-note">
+            官方入口地址：<code class="mono">{brand.officialEntry}</code>（归属：用户本轮确认品牌官方业务入口，保留原始域名及参数）。
+          </p>
+        </header>
+
+        <!-- 证据状态与冲突汇总 -->
+        <EvidenceSummary brand={brand} />
+
+        <!-- 完整套餐价格表（月付→年付→一次性） -->
+        <PlanLedger brand={brand} />
+
+        <!-- 网络与线路资料 -->
+        <section class="detail-section card" aria-label="网络与线路资料">
+          <h2>网络线路、节点地区与客户端支持</h2>
+          <dl class="spec-grid">
+            <div>
+              <dt>线路类型（资料宣称）</dt>
+              <dd>{brand.lineType}</dd>
+            </div>
+            <div>
+              <dt>IP 类型说明</dt>
+              <dd>{brand.ipType}</dd>
+            </div>
+            <div>
+              <dt>设备数量限制</dt>
+              <dd>{brand.deviceLimit}</dd>
+            </div>
+            <div>
+              <dt>支持协议</dt>
+              <dd>{brand.protocols.join('、')}</dd>
+            </div>
+            <div>
+              <dt>覆盖节点地区</dt>
+              <dd>{brand.regions.join('、')}</dd>
+            </div>
+            <div>
+              <dt>支持平台与客户端</dt>
+              <dd>{brand.platforms.join(' / ')} — {brand.clientSupport.join('、')}</dd>
+            </div>
+          </dl>
+          <p class="section-note">{brand.lineClaimNote} {brand.regionNote}</p>
+          <NetworkPathDiagram title={`${brand.brandName} 通用代理链路（原理示意）`} />
+        </section>
+
+        <!-- AI、流媒体与服务条款 -->
+        <section class="detail-section card" aria-label="服务条款与AI声明">
+          <h2>AI / 流媒体声明与服务条款</h2>
+          <dl class="spec-grid">
+            <div>
+              <dt>AI 与流媒体声明</dt>
+              <dd>{brand.aiStreamingClaims.join('、')}</dd>
+            </div>
+            <div>
+              <dt>优惠码记录</dt>
+              <dd class="mono">{brand.couponCode ?? '暂无记录'}</dd>
+            </div>
+            <div>
+              <dt>流量重置政策</dt>
+              <dd>{brand.resetPolicy}</dd>
+            </div>
+            <div>
+              <dt>退款政策</dt>
+              <dd>{brand.refundPolicy}</dd>
+            </div>
+          </dl>
+          <p class="section-note">{brand.aiStreamingNote}</p>
+          {brand.couponNote && <p class="section-note"><strong>优惠码说明：</strong>{brand.couponNote}</p>}
+        </section>
+
+        <!-- 品牌独立 FAQ -->
+        <section class="detail-section" aria-label={`${brand.brandName} 常见问题`}>
+          <h2>{brand.brandName} 常见问题（{brand.faqs.length} 题）</h2>
+          <div class="brand-faqs">
+            {brand.faqs.map((faq) => (
+              <details class="faq-card card">
+                <summary>{faq.q}</summary>
+                <p>{faq.a}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+
+        <!-- 更新记录与资料来源 -->
+        <section class="detail-section card" aria-label="更新记录与资料来源">
+          <h2>更新记录与 Logo 来源说明</h2>
+          <p class="section-note"><strong>Logo 处理说明：</strong>{brand.logoSourceNote}</p>
+          <ul class="log-list">
+            {brand.updateLogs.map((log) => (
+              <li>
+                <span class="mono">{log.date}</span> — {log.summary}（来源：{log.source}）
+              </li>
+            ))}
+          </ul>
+        </section>
+      </article>
+
+      <!-- 侧边栏（桌面右侧，移动端自动堆叠到底部） -->
+      <aside class="brand-sidebar">
+        <div class="card side-box">
+          <h3>快速核对清单</h3>
+          <ul>
+            <li>实测状态：<strong>待测试</strong></li>
+            <li>计费币种：CNY 人民币</li>
+            <li>排序口径：月付 → 年付 → 一次性</li>
+            <li>下次复核：{brand.reviewDue}</li>
+          </ul>
+          <a href={brand.officialEntry} target="_blank" rel="noopener noreferrer" class="btn btn-primary side-btn">
+            直达 {brand.brandName} 官方入口
+          </a>
+        </div>
+
+        <div class="card side-box">
+          <h3>其他收录品牌档案</h3>
+          <ul class="other-list">
+            {otherBrands.map((ob) => (
+              <li>
+                <a href={ob.reviewUrl}>{ob.brandName}</a>
+                <span class="mono">{ob.lowestMonthlyPrice ? `¥${ob.lowestMonthlyPrice}起` : '待核验'}</span>
+              </li>
+            ))}
+          </ul>
+          <a href="/brands/" class="side-more">查看全部 12 家品牌 →</a>
+        </div>
+      </aside>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .page-wrap {
+    padding-block: 24px 56px;
+  }
+  .brand-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+  }
+  .brand-main,
+  .brand-sidebar {
+    min-width: 0;
+  }
+  .brand-hero {
+    padding: clamp(18px, 3vw, 28px);
+  }
+  .brand-hero.is-primary {
+    border: 2px solid var(--brand-blue);
+    background: linear-gradient(135deg, #ffffff 0%, #eff6ff 100%);
+  }
+  .bh-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .bh-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .brand-hero h1 {
+    margin: 0 0 8px;
+    font-size: clamp(22px, 3vw, 30px);
+  }
+  .bh-pos {
+    margin: 0 0 10px;
+    font-weight: 600;
+    color: var(--brand-blue);
+    font-size: 14px;
+  }
+  .bh-intro {
+    margin: 0 0 18px;
+    font-size: 15px;
+    color: var(--text-secondary);
+  }
+  .bh-cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .bh-link-note {
+    margin: 0;
+    font-size: 12px;
+    color: var(--text-muted);
+    word-break: break-all;
+  }
+  .detail-section {
+    padding: 20px;
+    margin-block: 24px;
+  }
+  .detail-section h2 {
+    margin: 0 0 14px;
+    font-size: 19px;
+  }
+  .spec-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px 18px;
+    margin: 0;
+  }
+  .spec-grid dt {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 2px;
+  }
+  .spec-grid dd {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-graphite);
+  }
+  .section-note {
+    margin: 14px 0 0;
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+  .brand-faqs {
+    display: grid;
+    gap: 10px;
+  }
+  .faq-card {
+    padding: 14px 16px;
+  }
+  .faq-card summary {
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 15px;
+  }
+  .faq-card p {
+    margin: 10px 0 0;
+    font-size: 14px;
+    color: var(--text-secondary);
+  }
+  .log-list {
+    margin: 12px 0 0;
+    padding-left: 18px;
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+  .brand-sidebar {
+    display: grid;
+    gap: 16px;
+  }
+  .side-box {
+    padding: 18px;
+  }
+  .side-box h3 {
+    margin: 0 0 10px;
+    font-size: 16px;
+  }
+  .side-box ul {
+    margin: 0 0 14px;
+    padding-left: 18px;
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+  .side-btn {
+    width: 100%;
+  }
+  .other-list {
+    list-style: none;
+    padding: 0 !important;
+    display: grid;
+    gap: 8px;
+  }
+  .other-list li {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+  }
+  .side-more {
+    font-size: 13px;
+    font-weight: 600;
+  }
+  @media (min-width: 720px) {
+    .spec-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 1024px) {
+    .brand-layout {
+      grid-template-columns: 1fr 310px;
+    }
+    .brand-sidebar {
+      position: sticky;
+      top: 84px;
+    }
+  }
+</style>

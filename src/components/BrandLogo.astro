@@ -1,0 +1,62 @@
+---
+export interface Props {
+  src: string;
+  alt: string;
+  brandName: string;
+  logoStatus?: 'verified_official' | 'pending_verification';
+  compact?: boolean;
+}
+
+const { src, alt, brandName, logoStatus = 'verified_official', compact = false } = Astro.props;
+---
+
+<div class:list={['brand-logo-wrap', { compact }]}>
+  <img
+    src={src}
+    alt={alt || `${brandName} 官方 Logo`}
+    loading="lazy"
+    decoding="async"
+    class="brand-logo-img"
+  />
+  {!compact && (
+    <span class:list={['logo-status-tag', logoStatus === 'verified_official' ? 'verified' : '']}>
+      {logoStatus === 'verified_official' ? '官方 Logo · 已核实' : '文字标识 · 待核验'}
+    </span>
+  )}
+</div>
+
+<style>
+  .brand-logo-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    max-width: 100%;
+  }
+  .brand-logo-img {
+    width: auto;
+    height: 48px;
+    max-width: 160px;
+    object-fit: contain;
+    border-radius: 8px;
+    flex-shrink: 0;
+  }
+  .compact .brand-logo-img {
+    height: 38px;
+    max-width: 130px;
+  }
+  .logo-status-tag {
+    font-size: 11px;
+    color: var(--text-muted);
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-silver);
+    border-radius: 4px;
+    padding: 2px 7px;
+    white-space: nowrap;
+  }
+  .logo-status-tag.verified {
+    color: var(--status-ok);
+    background: var(--status-ok-bg);
+    border-color: #a7f3d0;
+    font-weight: 600;
+  }
+</style>

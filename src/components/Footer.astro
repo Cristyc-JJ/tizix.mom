@@ -1,0 +1,172 @@
+---
+import { SITE_CONFIG } from '../config/site';
+
+const { footer } = SITE_CONFIG;
+---
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <!-- 第一栏：品牌介绍 -->
+      <section class="footer-col" aria-label="品牌介绍">
+        <div class="footer-brand">
+          <img
+            src="/images/brand/tizix-logo.svg"
+            alt="梯子察 TiziX"
+            width="160"
+            height="35"
+            loading="lazy"
+          />
+        </div>
+        <h2 class="footer-heading">{footer.brandIntro.title}</h2>
+        <p class="footer-text">{footer.brandIntro.description}</p>
+        <p class="footer-meta">
+          <strong>网站定位：</strong>{footer.brandIntro.positioning}
+        </p>
+        <p class="footer-meta">
+          <strong>服务范围：</strong>{footer.brandIntro.serviceScope}
+        </p>
+      </section>
+
+      <!-- 第二栏：核心导航 -->
+      <section class="footer-col" aria-label="核心导航">
+        <h2 class="footer-heading">核心导航</h2>
+        <ul class="footer-links">
+          {footer.coreNav.map((item) => (
+            <li>
+              <a href={item.href}>{item.label}</a>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <!-- 第三栏：知识与服务 -->
+      <section class="footer-col" aria-label="知识与服务">
+        <h2 class="footer-heading">知识与服务</h2>
+        <ul class="footer-links">
+          {footer.knowledgeService.map((item) => (
+            <li>
+              <a href={item.href}>{item.label}</a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+
+    <!-- 底部七项固定政策导航 -->
+    <nav class="footer-policy-nav" aria-label="站点政策与说明">
+      <ul class="policy-list">
+        {footer.policyLinks.map((item) => (
+          <li>
+            <a href={item.href}>{item.label}</a>
+          </li>
+        ))}
+      </ul>
+      <p class="copyright">
+        © {new Date().getFullYear()} {SITE_CONFIG.siteName}（tizix.mom）· 数据核验基准日期：{SITE_CONFIG.updatedAt}
+      </p>
+    </nav>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: auto;
+    background: #0f172a;
+    color: #cbd5e1;
+    padding-block: 44px 28px;
+    border-top: 1px solid #1e293b;
+  }
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 28px;
+    padding-bottom: 28px;
+    border-bottom: 1px solid #1e293b;
+  }
+  .footer-brand {
+    display: inline-block;
+    background: #ffffff;
+    padding: 6px 12px;
+    border-radius: 8px;
+    margin-bottom: 14px;
+  }
+  .footer-heading {
+    color: #f8fafc;
+    font-size: 16px;
+    font-weight: 700;
+    margin: 0 0 12px;
+  }
+  .footer-text {
+    font-size: 14px;
+    line-height: 1.7;
+    color: #94a3b8;
+    margin: 0 0 10px;
+  }
+  .footer-meta {
+    font-size: 13px;
+    color: #94a3b8;
+    margin: 0 0 6px;
+  }
+  .footer-meta strong {
+    color: #e2e8f0;
+  }
+  .footer-links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 4px;
+  }
+  .footer-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    color: #cbd5e1;
+    font-size: 14px;
+  }
+  .footer-links a:hover {
+    color: #38bdf8;
+    text-decoration: none;
+  }
+  .footer-policy-nav {
+    padding-top: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .policy-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .policy-list a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    font-size: 13px;
+    color: #94a3b8;
+  }
+  .policy-list a:hover {
+    color: #ffffff;
+  }
+  .copyright {
+    margin: 0;
+    font-size: 12px;
+    color: #64748b;
+  }
+  @media (min-width: 768px) {
+    .footer-grid {
+      grid-template-columns: 1.5fr 1fr 1fr;
+      gap: 36px;
+    }
+    .footer-policy-nav {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+  }
+</style>

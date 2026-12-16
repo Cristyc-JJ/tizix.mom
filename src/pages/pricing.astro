@@ -1,0 +1,292 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import { BRANDS } from '../data/brands';
+
+const allPlans = BRANDS.flatMap((b) =>
+  b.plans.map((p) => ({
+    ...p,
+    brandName: b.brandName,
+    brandSlug: b.slug,
+    reviewUrl: b.reviewUrl,
+    isPrimary: b.isPrimaryFeatured,
+  }))
+);
+
+const cycleOrder: Record<string, number> = { 月付: 1, 年付: 2, 一次性: 3, 季付: 4, 半年付: 5 };
+const sortedPlans = [...allPlans].sort(
+  (a, b) => (cycleOrder[a.billingCycle] ?? 9) - (cycleOrder[b.billingCycle] ?? 9) || a.price - b.price
+);
+---
+
+<BaseLayout
+  title="套餐比较与流量成本计算器｜月付、年付、一次性同口径对比"
+  description="梯子察套餐比较中心：内置流量每GB成本计算器、月付与年付盈亏平衡对比工具，以及7家已收录历史套餐的静态同口径对照表。"
+  canonicalPath="/pricing/"
+>
+  <div class="container page-wrap">
+    <Breadcrumb items={[{ label: '套餐比较' }]} />
+
+    <header class="page-header">
+      <span class="badge badge-blue">互动工具 #2 · #3 · #4</span>
+      <h1>套餐价格比较与流量成本核算中心</h1>
+      <p>
+        统一口径说明：月均成本 = 周期实付额 ÷ 周期月数；每 GB 成本 = 周期实付额 ÷（有效流量 × 周期月数）。一次性流量包不折算月均成本。
+      </p>
+    </header>
+
+    <!-- 工具 #3 & #4 并排 -->
+    <div class="calc-grid">
+      <!-- 工具 #3：流量成本计算器 -->
+      <section id="cost-calc" class="card calc-box" aria-label="流量成本计算器">
+        <h2>工具 #3：流量与每 GB 成本计算器</h2>
+        <div class="form-grid">
+          <label>
+            <span>实付价格（CNY）</span>
+            <input type="number" id="c-price" value="18" min="0.1" step="0.01" />
+          </label>
+          <label>
+            <span>计费周期</span>
+            <select id="c-cycle">
+              <option value="1">月付（1个月）</option>
+              <option value="3">季付（3个月）</option>
+              <option value="6">半年付（6个月）</option>
+              <option value="12">年付（12个月）</option>
+              <option value="0">一次性不限时包</option>
+            </select>
+          </label>
+          <label>
+            <span>标称流量额度（GB）</span>
+            <input type="number" id="c-quota" value="100" min="1" step="1" />
+          </label>
+          <label>
+            <span>节点倍率（如 ×1 填 1，×2 填 2）</span>
+            <input type="number" id="c-mult" value="1" min="0.1" step="0.1" />
+          </label>
+        </div>
+        <div class="calc-result" id="c-result" aria-live="polite">
+          <div><span>月均成本：</span><strong class="mono" id="r-monthly">¥18.00 / 月</strong></div>
+          <div><span>有效可用流量：</span><strong class="mono" id="r-eff">100.0 GB</strong></div>
+          <div><span>每 GB 实际成本：</span><strong class="mono" id="r-pergb">¥0.180 / GB</strong></div>
+        </div>
+      </section>
+
+      <!-- 工具 #4：月付与年付成本比较 -->
+      <section id="cycle-compare" class="card calc-box" aria-label="月付与年付成本比较">
+        <h2>工具 #4：月付 vs 年付盈亏与倒挂检测</h2>
+        <div class="form-grid">
+          <label>
+            <span>月付单价（元/月）</span>
+            <input type="number" id="m-price" value="22" min="1" step="0.1" />
+          </label>
+          <label>
+            <span>年付总价（元/年）</span>
+            <input type="number" id="y-price" value="225" min="1" step="0.1" />
+          </label>
+        </div>
+        <div class="calc-result" id="y-result" aria-live="polite">
+          <div><span>12个月月付总计：</span><strong class="mono" id="r-m12">¥264.00</strong></div>
+          <div><span>年付折合月均：</span><strong class="mono" id="r-yavg">¥18.75 / 月</strong></div>
+          <div><span>折扣与回本周期：</span><strong class="mono" id="r-disc">约 8.52 折（连续用满 11 个月回本）</strong></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 工具 #2：全站套餐筛选比较表 -->
+    <section class="card ledger-section" aria-label="全站套餐比较表">
+      <div class="ls-head">
+        <div>
+          <h2>工具 #2：十二家品牌已收录套餐横向比较（{sortedPlans.length} 条记录）</h2>
+          <p>固定按 月付 → 年付 → 一次性 → 其他周期 排列；待核验 5 家品牌暂未列入。</p>
+        </div>
+        <div class="ls-filters">
+          <select id="p-cycle-filter" aria-label="按计费周期筛选">
+            <option value="all">全部周期</option>
+            <option value="月付">月付</option>
+            <option value="年付">年付</option>
+            <option value="一次性">一次性</option>
+            <option value="季付">季付</option>
+            <option value="半年付">半年付</option>
+          </select>
+          <select id="p-brand-filter" aria-label="按品牌筛选">
+            <option value="all">全部已收录品牌</option>
+            {BRANDS.filter((b) => b.plans.length > 0).map((b) => (
+              <option value={b.slug}>{b.brandName}</option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      <div class="table-scroll">
+        <table class="data-table" id="plans-table">
+          <thead>
+            <tr>
+              <th>品牌</th>
+              <th>套餐名称</th>
+              <th>周期</th>
+              <th>价格</th>
+              <th>流量额度</th>
+              <th>月均折算</th>
+              <th>每GB成本</th>
+              <th>状态</th>
+            </tr>
+          </thead>
+          <tbody>
+            {sortedPlans.map((p) => (
+              <tr data-cycle={p.billingCycle} data-brand={p.brandSlug}>
+                <td>
+                  <a href={p.reviewUrl}><strong>{p.brandName}</strong></a>
+                  {p.isPrimary && <span class="badge badge-blue" style="margin-left:4px">主推</span>}
+                </td>
+                <td>{p.name}</td>
+                <td>{p.billingCycle}</td>
+                <td class="mono"><strong>¥{p.price}</strong></td>
+                <td class="mono">{p.quotaGB} GB/{p.quotaPeriod}</td>
+                <td class="mono">{p.monthlyEquivalent !== null ? `¥${p.monthlyEquivalent}/月` : '不折算'}</td>
+                <td class="mono">{p.perGBCost !== null ? `¥${p.perGBCost}/GB` : '—'}</td>
+                <td>
+                  <span class:list={['badge', p.evidenceStatus === 'conflicted' ? 'badge-conflict' : 'badge-neutral']}>
+                    {p.evidenceStatus === 'conflicted' ? '口径冲突' : '历史快照'}
+                  </span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  // Tool 3: Cost Calculator
+  const cPrice = document.getElementById('c-price') as HTMLInputElement | null;
+  const cCycle = document.getElementById('c-cycle') as HTMLSelectElement | null;
+  const cQuota = document.getElementById('c-quota') as HTMLInputElement | null;
+  const cMult = document.getElementById('c-mult') as HTMLInputElement | null;
+  const rMonthly = document.getElementById('r-monthly');
+  const rEff = document.getElementById('r-eff');
+  const rPerGb = document.getElementById('r-pergb');
+
+  function updateCostCalc() {
+    const price = Math.max(0, Number(cPrice?.value || 0));
+    const months = Number(cCycle?.value || 1);
+    const quota = Math.max(1, Number(cQuota?.value || 1));
+    const mult = Math.max(0.1, Number(cMult?.value || 1));
+    const effQuota = quota / mult;
+
+    if (months === 0) {
+      if (rMonthly) rMonthly.textContent = '一次性包不折算月均';
+      if (rEff) rEff.textContent = `${effQuota.toFixed(1)} GB（总有效额度）`;
+      if (rPerGb) rPerGb.textContent = `¥${(price / effQuota).toFixed(3)} / GB`;
+    } else {
+      const monthly = price / months;
+      const perGb = price / (effQuota * months);
+      if (rMonthly) rMonthly.textContent = `¥${monthly.toFixed(2)} / 月`;
+      if (rEff) rEff.textContent = `${effQuota.toFixed(1)} GB / 月`;
+      if (rPerGb) rPerGb.textContent = `¥${perGb.toFixed(3)} / GB`;
+    }
+  }
+  [cPrice, cCycle, cQuota, cMult].forEach((el) => el?.addEventListener('input', updateCostCalc));
+
+  // Tool 4: Monthly vs Annual
+  const mPrice = document.getElementById('m-price') as HTMLInputElement | null;
+  const yPrice = document.getElementById('y-price') as HTMLInputElement | null;
+  const rM12 = document.getElementById('r-m12');
+  const rYavg = document.getElementById('r-yavg');
+  const rDisc = document.getElementById('r-disc');
+
+  function updateCycleCompare() {
+    const m = Math.max(0.1, Number(mPrice?.value || 1));
+    const y = Math.max(0.1, Number(yPrice?.value || 1));
+    const m12 = m * 12;
+    const yavg = y / 12;
+    const ratio = (y / m12) * 10;
+    const breakeven = Math.ceil(y / m);
+
+    if (rM12) rM12.textContent = `¥${m12.toFixed(2)}`;
+    if (rYavg) rYavg.textContent = `¥${yavg.toFixed(2)} / 月`;
+    if (rDisc) {
+      if (y > m12) {
+        rDisc.textContent = `警告：年付高于12个月月付（价格倒挂 +¥${(y - m12).toFixed(2)}）`;
+      } else {
+        rDisc.textContent = `约 ${ratio.toFixed(2)} 折（连续用满 ${breakeven} 个月回本）`;
+      }
+    }
+  }
+  [mPrice, yPrice].forEach((el) => el?.addEventListener('input', updateCycleCompare));
+
+  // Tool 2: Table Filter
+  const pCycle = document.getElementById('p-cycle-filter') as HTMLSelectElement | null;
+  const pBrand = document.getElementById('p-brand-filter') as HTMLSelectElement | null;
+  const rows = Array.from(document.querySelectorAll('#plans-table tbody tr')) as HTMLTableRowElement[];
+
+  function filterPlans() {
+    const cy = pCycle?.value || 'all';
+    const br = pBrand?.value || 'all';
+    rows.forEach((tr) => {
+      const okCy = cy === 'all' || tr.dataset.cycle === cy;
+      const okBr = br === 'all' || tr.dataset.brand === br;
+      tr.hidden = !(okCy && okBr);
+    });
+  }
+  pCycle?.addEventListener('change', filterPlans);
+  pBrand?.addEventListener('change', filterPlans);
+</script>
+
+<style>
+  .page-wrap { padding-block: 28px 56px; }
+  .page-header { margin-bottom: 24px; }
+  .page-header h1 { margin: 10px 0 8px; font-size: clamp(24px, 3.5vw, 34px); }
+  .page-header p { margin: 0; color: var(--text-secondary); max-width: 74ch; }
+  .calc-grid { display: grid; grid-template-columns: 1fr; gap: 18px; margin-bottom: 28px; }
+  .calc-box { padding: 20px; }
+  .calc-box h2 { margin: 0 0 14px; font-size: 18px; }
+  .form-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 16px; }
+  .form-grid label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--text-muted); }
+  .form-grid input,
+  .form-grid select {
+    min-height: 44px;
+    padding: 8px 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    background: #ffffff;
+  }
+  .calc-result {
+    padding: 14px;
+    background: var(--bg-paper);
+    border: 1px solid var(--border-silver);
+    border-radius: var(--radius-sm);
+    display: grid;
+    gap: 8px;
+    font-size: 14px;
+  }
+  .calc-result strong { color: var(--brand-blue); }
+  .ledger-section { padding: 20px; }
+  .ls-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .ls-head h2 { margin: 0 0 4px; font-size: 19px; }
+  .ls-head p { margin: 0; font-size: 13px; color: var(--text-muted); }
+  .ls-filters { display: flex; flex-wrap: wrap; gap: 8px; }
+  .ls-filters select {
+    min-height: 44px;
+    padding: 8px 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: #ffffff;
+    font-size: 14px;
+  }
+  @media (min-width: 600px) {
+    .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (min-width: 960px) {
+    .calc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>

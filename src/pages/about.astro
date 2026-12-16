@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+---
+
+<BaseLayout
+  title="关于我们｜梯子察 tizix.mom"
+  description="了解梯子察（tizix.mom）的网站定位、十二家品牌收录原则、证据分级体系与商业独立声明。"
+  canonicalPath="/about/"
+>
+  <div class="container page-wrap">
+    <Breadcrumb items={[{ label: '关于我们' }]} />
+    <article class="card legal-card prose">
+      <h1>关于我们 — 梯子察（tizix.mom）</h1>
+      <p><strong>梯子察（tizix.mom）</strong>是一个围绕梯子推荐、十二家机场品牌档案、套餐价格研究、代理客户端教程与网络技术百科建立的独立中文信息平台。</p>
+      <h2>我们的核心原则</h2>
+      <ul>
+        <li><strong>资料可追溯：</strong>区分「品牌官方宣称」「历史档案快照」「按公式计算」「来源冲突」与「待核验」，不将厂商宣传直接写成本站独立实测。</li>
+        <li><strong>商业展示与客观证据分离：</strong>全站仅「边缘节点 EdgeNova」为本轮唯一重点商业主推，其余 11 家作为独立收录评测对象；缺乏可比样本前不生成客观性能排名。</li>
+        <li><strong>不虚构缺失数据：</strong>对于未在历史档案收录套餐的品牌或未知字段，统一标注为「待核验」，不填充占位价格或虚假评测。</li>
+      </ul>
+    </article>
+  </div>
+</BaseLayout>
+
+<style>
+  .page-wrap { padding-block: 28px 56px; max-width: 880px; }
+  .legal-card { padding: 26px; }
+  .legal-card h1 { margin-top: 0; }
+</style>

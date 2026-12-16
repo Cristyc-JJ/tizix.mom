@@ -1,0 +1,48 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+---
+
+<BaseLayout
+  title="梯子指南｜新手购买前检查、预算与流量规划、迁移安全"
+  description="梯子察新手梯子指南：从理解代理与订阅机制、评估月均流量、优先月付试错、核对退款政策到配置迁移备份的完整操作手册。"
+  canonicalPath="/guide/"
+>
+  <div class="container page-wrap">
+    <Breadcrumb items={[{ label: '梯子指南' }]} />
+
+    <article class="prose-page">
+      <span class="badge badge-blue">核心业务线 C · 消费与使用指南</span>
+      <h1>梯子新手指南：购买前检查、流量评估与迁移安全</h1>
+
+      <div class="prose">
+        <h2>一、购买前必查的五项核对清单</h2>
+        <ol>
+          <li><strong>官方入口核实：</strong>始终通过已确认的品牌官方业务入口注册，保留完整域名与参数，警惕搜索引擎广告位的仿冒域名。</li>
+          <li><strong>计费周期与月付试错：</strong>首次接触任何品牌优先选择月付小包（如 15—25 元档位），在本地电信/联通/移动宽带下实际体验晚高峰连通性后再考虑长周期。</li>
+          <li><strong>流量倍率与刷新周期：</strong>确认节点是否按 ×1 倍率计费，以及流量是每月 1 日重置还是按购买日每 30 天刷新。</li>
+          <li><strong>退款与重置规则：</strong>部分品牌在 02 档案中明确记载「开通后不退款」（如极连云、光年梯），另有部分小包重置费接近新购价。</li>
+          <li><strong>客户端格式兼容：</strong>确认官方面板提供的是 Mihomo/Clash YAML、Base64 通用订阅还是 sing-box 配置，避免买后无法导入自己常用的软件。</li>
+        </ol>
+
+        <h2>二、不同使用场景的月流量参考</h2>
+        <ul>
+          <li><strong>轻度网页与文本 AI（30—60 GB/月）：</strong>日常检索、ChatGPT/Claude 文本对话、文档查阅，对应 89—98 元入门年付或 15 元月付小包。</li>
+          <li><strong>常规办公与开发（100—250 GB/月）：</strong>Git/npm 拉取、AI 编程工具、适度视频会议与流媒体，建议 18—35 元月付档位。</li>
+          <li><strong>高频高清流媒体与大文件同步（500 GB+/月）：</strong>4K 视频每小时约消耗 7—10 GB，建议选择 500GB—1000GB 档位。</li>
+        </ul>
+
+        <h2>三、服务商迁移与凭据保护流程</h2>
+        <p>
+          从旧服务商迁移至新服务商时，切勿直接卸载客户端或删除旧配置：应先导出备份现有规则文件，保留旧订阅直至新订阅在主力设备上导入并验证通过，最后再在旧面板中重置订阅或停用。
+        </p>
+      </div>
+    </article>
+  </div>
+</BaseLayout>
+
+<style>
+  .page-wrap { padding-block: 28px 56px; }
+  .prose-page { max-width: 880px; }
+  .prose-page h1 { margin: 10px 0 16px; font-size: clamp(24px, 3.5vw, 34px); }
+</style>

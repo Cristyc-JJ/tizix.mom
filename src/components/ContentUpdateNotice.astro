@@ -1,0 +1,171 @@
+---
+import { SITE_CONFIG } from '../config/site';
+
+const updateEvents = [
+  {
+    type: '主推品牌档案更新',
+    title: '边缘节点 EdgeNova 24条套餐记录与官方入口核对',
+    href: '/brands/edgenova/',
+    date: SITE_CONFIG.updatedAt,
+  },
+  {
+    type: '档案核验通知',
+    title: '极连云、速界、快狸历史周期价格冲突标注完成',
+    href: '/pricing/',
+    date: SITE_CONFIG.updatedAt,
+  },
+  {
+    type: '客户端百科更新',
+    title: 'Clash Verge Rev 与 Mihomo 内核迁移配置指南',
+    href: '/clients/clash-verge-rev/',
+    date: SITE_CONFIG.updatedAt,
+  },
+  {
+    type: '年度专题发布',
+    title: '2026—2027 梯子推荐与选型决策专题上线',
+    href: '/recommend/',
+    date: SITE_CONFIG.updatedAt,
+  },
+];
+---
+
+<aside
+  id="content-update-notice"
+  class="update-toast"
+  role="status"
+  aria-live="polite"
+  hidden
+  data-events={JSON.stringify(updateEvents)}
+>
+  <div class="toast-icon" aria-hidden="true">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M12 8v4l3 3" />
+      <circle cx="12" cy="12" r="9" />
+    </svg>
+  </div>
+  <div class="toast-body">
+    <div class="toast-meta">
+      <span id="toast-type" class="toast-badge"></span>
+      <span id="toast-date" class="mono"></span>
+    </div>
+    <a id="toast-link" href="/updates/" class="toast-title"></a>
+  </div>
+  <button type="button" id="toast-close" class="toast-close" aria-label="本次会话关闭内容更新提示">
+    ×
+  </button>
+</aside>
+
+<script>
+  const toast = document.getElementById('content-update-notice');
+  const closeBtn = document.getElementById('toast-close');
+  const typeEl = document.getElementById('toast-type');
+  const dateEl = document.getElementById('toast-date');
+  const linkEl = document.getElementById('toast-link') as HTMLAnchorElement | null;
+
+  if (toast && closeBtn && typeEl && dateEl && linkEl) {
+    const dismissed = sessionStorage.getItem('tizix_notice_dismissed') === '1';
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const events = JSON.parse(toast.getAttribute('data-events') || '[]');
+    let idx = 0;
+    let timerId: number | undefined;
+
+    const showNext = () => {
+      if (document.hidden || sessionStorage.getItem('tizix_notice_dismissed') === '1' || !events.length) {
+        return;
+      }
+      const ev = events[idx % events.length];
+      idx += 1;
+      typeEl.textContent = ev.type;
+      dateEl.textContent = ev.date;
+      linkEl.textContent = ev.title;
+      linkEl.href = ev.href;
+      toast.hidden = false;
+
+      window.setTimeout(() => {
+        toast.hidden = true;
+        const delay = 45000 + Math.floor(Math.random() * 75000); // 45s-120s
+        timerId = window.setTimeout(showNext, delay);
+      }, 6000);
+    };
+
+    closeBtn.addEventListener('click', () => {
+      toast.hidden = true;
+      sessionStorage.setItem('tizix_notice_dismissed', '1');
+      if (timerId) window.clearTimeout(timerId);
+    });
+
+    if (!dismissed && !reduced && events.length > 0) {
+      const initialDelay = 45000 + Math.floor(Math.random() * 30000);
+      timerId = window.setTimeout(showNext, initialDelay);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && timerId) {
+        window.clearTimeout(timerId);
+      }
+    });
+  }
+</script>
+
+<style>
+  .update-toast {
+    position: fixed;
+    right: 16px;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    z-index: 40;
+    max-width: min(360px, calc(100vw - 32px));
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 14px;
+    background: var(--bg-glacier);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-md);
+  }
+  .toast-icon {
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+    border-radius: 999px;
+    background: var(--brand-blue-soft);
+    color: var(--brand-blue);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .toast-body {
+    min-width: 0;
+    flex: 1;
+  }
+  .toast-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-bottom: 3px;
+  }
+  .toast-badge {
+    color: var(--brand-blue);
+    font-weight: 600;
+  }
+  .toast-title {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-graphite);
+    line-height: 1.4;
+  }
+  .toast-close {
+    width: 28px;
+    height: 28px;
+    border: 0;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+</style>

@@ -1,0 +1,102 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import BrandLogo from '../components/BrandLogo.astro';
+import { BRANDS } from '../data/brands';
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: '梯子察十二家品牌收录目录（非客观性能排名）',
+  numberOfItems: BRANDS.length,
+  itemListElement: BRANDS.map((b, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: b.brandName,
+    url: `https://tizix.mom${b.reviewUrl}`,
+  })),
+};
+---
+
+<BaseLayout
+  title="梯子排行榜与十二家品牌收录顺序说明"
+  description="梯子察梯子排行榜说明：严格区分唯一商业主推（边缘节点）与客观性能评测，展示全部十二家收录品牌的入门价格、档案状态与官方入口。"
+  canonicalPath="/ranking/"
+  jsonLd={schema}
+>
+  <div class="container page-wrap">
+    <Breadcrumb items={[{ label: '梯子排行榜' }]} />
+
+    <header class="rank-header">
+      <span class="badge badge-warn">口径声明：展示顺序 ≠ 实测速度排名</span>
+      <h1>梯子排行榜与品牌收录列表</h1>
+      <p>
+        依据《05_评测证据与真实数据》及项目规则：在未取得同运营商、同时段、同测试端点的可比实测样本前，本站<strong>不生成虚构的客观速度或稳定性评分排名</strong>。下表按项目配置顺序展示唯一重点商业主推（边缘节点）及其余 11 家收录品牌。
+      </p>
+    </header>
+
+    <div class="rank-list">
+      {BRANDS.map((brand, idx) => (
+        <article class:list={['rank-card card', { 'rank-primary': brand.isPrimaryFeatured }]}>
+          <div class="rk-num mono">{String(idx + 1).padStart(2, '0')}</div>
+          <div class="rk-logo">
+            <BrandLogo src={brand.logo} alt={brand.brandName} brandName={brand.brandName} logoStatus={brand.logoStatus} compact />
+          </div>
+          <div class="rk-body">
+            <div class="rk-badges">
+              {brand.isPrimaryFeatured ? (
+                <span class="badge badge-blue">唯一重点商业主推</span>
+              ) : (
+                <span class="badge badge-neutral">收录评测品牌</span>
+              )}
+              <span class="badge badge-neutral">独立实测：待测试</span>
+            </div>
+            <h2><a href={brand.reviewUrl}>{brand.brandName}</a></h2>
+            <p class="rk-desc">{brand.positioning}</p>
+            <p class="rk-meta">线路资料：{brand.lineType} ｜ 退款条款：{brand.refundPolicy}</p>
+          </div>
+          <div class="rk-price mono">
+            <div>{brand.lowestMonthlyPrice !== null ? `月付 ¥${brand.lowestMonthlyPrice} 起` : '月付待核验'}</div>
+            <div class="rk-sub">{brand.lowestAnnualPrice !== null ? `年付 ¥${brand.lowestAnnualPrice} 起` : '年付待核验'}</div>
+          </div>
+          <div class="rk-actions">
+            <a href={brand.reviewUrl} class="btn btn-secondary">品牌档案</a>
+            <a href={brand.officialEntry} target="_blank" rel="noopener noreferrer" class="btn btn-primary">官方入口</a>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .page-wrap { padding-block: 28px 56px; }
+  .rank-header { margin-bottom: 24px; }
+  .rank-header h1 { margin: 10px 0 8px; font-size: clamp(24px, 3.5vw, 34px); }
+  .rank-header p { margin: 0; color: var(--text-secondary); max-width: 76ch; }
+  .rank-list { display: grid; gap: 14px; }
+  .rank-card {
+    padding: 18px;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+    align-items: center;
+  }
+  .rank-primary {
+    border: 2px solid var(--brand-blue);
+    background: linear-gradient(90deg, #eff6ff 0%, #ffffff 65%);
+  }
+  .rk-num { font-size: 20px; font-weight: 700; color: var(--text-muted); }
+  .rk-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+  .rk-body h2 { margin: 0 0 4px; font-size: 19px; }
+  .rk-desc { margin: 0 0 4px; font-size: 14px; color: var(--text-graphite); }
+  .rk-meta { margin: 0; font-size: 12px; color: var(--text-muted); }
+  .rk-price { font-size: 15px; font-weight: 700; color: var(--brand-blue); }
+  .rk-sub { font-size: 12px; font-weight: 500; color: var(--text-muted); }
+  .rk-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  @media (min-width: 860px) {
+    .rank-card {
+      grid-template-columns: 42px 170px 1fr 140px auto;
+    }
+  }
+</style>

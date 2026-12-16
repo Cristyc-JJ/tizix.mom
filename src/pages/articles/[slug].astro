@@ -1,0 +1,193 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import { getCollection, render } from 'astro:content';
+import { getBrandBySlug, PRIMARY_BRAND } from '../../data/brands';
+
+export async function getStaticPaths() {
+  const articles = await getCollection('articles');
+  return articles.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
+const relatedBrand = entry.data.relatedBrand ? getBrandBySlug(entry.data.relatedBrand) : PRIMARY_BRAND;
+
+const schemas: Record<string, unknown>[] = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: entry.data.title,
+    description: entry.data.description,
+    datePublished: entry.data.pubDate,
+    dateModified: entry.data.updatedDate,
+    inLanguage: 'zh-CN',
+    mainEntityOfPage: `https://tizix.mom/articles/${entry.id}/`,
+    publisher: { '@id': 'https://tizix.mom/#organization' },
+  },
+];
+
+if (entry.data.faqs.length > 0) {
+  schemas.push({
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: entry.data.faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  });
+}
+---
+
+<BaseLayout
+  title={entry.data.title}
+  description={entry.data.description}
+  canonicalPath={`/articles/${entry.id}/`}
+  ogType="article"
+  publishedTime={entry.data.pubDate}
+  modifiedTime={entry.data.updatedDate}
+  jsonLd={schemas}
+>
+  <div class="container page-wrap">
+    <Breadcrumb items={[{ label: '原创文章', href: '/articles/' }, { label: entry.data.title }]} />
+
+    <div class="article-layout">
+      <article class="article-main">
+        <header class="art-header card">
+          <div class="ah-meta">
+            <span class="badge badge-blue">{entry.data.category}</span>
+            <span class="mono">更新：{entry.data.updatedDate}</span>
+            <span class="badge badge-neutral">核心词：{entry.data.primaryKeyword}</span>
+          </div>
+          <h1>{entry.data.title}</h1>
+          <p class="ah-desc">{entry.data.description}</p>
+          <div class="ah-conclusion">
+            <strong>明确结论：</strong>{entry.data.conclusion}
+          </div>
+          <div class="ah-cond">
+            <strong>适用条件与边界：</strong>{entry.data.applicableConditions}
+          </div>
+        </header>
+
+        {tocHeadings.length > 0 && (
+          <details class="mobile-toc card">
+            <summary>文章目录（{tocHeadings.length} 节）</summary>
+            <ol>
+              {tocHeadings.map((h) => (
+                <li class:list={[{ sub: h.depth === 3 }]}>
+                  <a href={`#${h.slug}`}>{h.text}</a>
+                </li>
+              ))}
+            </ol>
+          </details>
+        )}
+
+        <div class="art-body card prose">
+          <Content />
+        </div>
+
+        {entry.data.faqs.length > 0 && (
+          <section class="art-faqs" aria-label="本文常见问题">
+            <h2>本文独立 FAQ</h2>
+            <div class="faq-stack">
+              {entry.data.faqs.map((f) => (
+                <details class="card faq-box">
+                  <summary>{f.q}</summary>
+                  <p>{f.a}</p>
+                </details>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <section class="art-sources card" aria-label="资料来源与内链">
+          <h2>资料来源与延伸阅读</h2>
+          <ul>
+            {entry.data.sources.map((s) => <li>{s}</li>)}
+          </ul>
+          <div class="internal-links">
+            <a href="/recommend/">梯子推荐中心</a>
+            <a href="/brands/">十二家品牌大全</a>
+            <a href="/pricing/">套餐计算对比</a>
+            <a href="/clients/">客户端中心</a>
+            <a href="/troubleshooting/">故障排查</a>
+          </div>
+        </section>
+      </article>
+
+      <aside class="art-sidebar">
+        {tocHeadings.length > 0 && (
+          <nav class="card side-toc" aria-label="桌面文章目录">
+            <h3>文章目录</h3>
+            <ol>
+              {tocHeadings.map((h) => (
+                <li class:list={[{ sub: h.depth === 3 }]}>
+                  <a href={`#${h.slug}`}>{h.text}</a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        )}
+
+        {relatedBrand && (
+          <div class="card side-brand">
+            <span class="badge badge-blue">{relatedBrand.isPrimaryFeatured ? '重点主推品牌' : '关联品牌档案'}</span>
+            <h3>{relatedBrand.brandName}</h3>
+            <p>{relatedBrand.positioning}</p>
+            <div class="sb-btns">
+              <a href={relatedBrand.reviewUrl} class="btn btn-secondary">查看档案</a>
+              <a href={relatedBrand.officialEntry} target="_blank" rel="noopener noreferrer" class="btn btn-primary">官方入口 ↗</a>
+            </div>
+          </div>
+        )}
+      </aside>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .page-wrap { padding-block: 24px 56px; }
+  .article-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: start; }
+  .article-main, .art-sidebar { min-width: 0; }
+  .art-header { padding: clamp(18px, 3vw, 28px); margin-bottom: 18px; }
+  .ah-meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; font-size: 12px; color: var(--text-muted); }
+  .art-header h1 { margin: 0 0 10px; font-size: clamp(22px, 3.2vw, 30px); line-height: 1.3; }
+  .ah-desc { margin: 0 0 14px; font-size: 15px; color: var(--text-secondary); }
+  .ah-conclusion { padding: 12px 14px; background: var(--brand-blue-soft); border-left: 3px solid var(--brand-blue); border-radius: 0 6px 6px 0; font-size: 14px; margin-bottom: 10px; }
+  .ah-cond { font-size: 13px; color: var(--text-muted); }
+  .mobile-toc { padding: 14px 16px; margin-bottom: 18px; }
+  .mobile-toc summary { cursor: pointer; font-weight: 600; font-size: 14px; }
+  .mobile-toc ol { margin: 10px 0 0; padding-left: 18px; font-size: 13px; }
+  .mobile-toc li.sub { margin-left: 12px; }
+  .art-body { padding: clamp(18px, 3vw, 28px); margin-bottom: 22px; }
+  .art-faqs { margin-bottom: 22px; }
+  .art-faqs h2 { font-size: 19px; margin: 0 0 12px; }
+  .faq-stack { display: grid; gap: 10px; }
+  .faq-box { padding: 14px 16px; }
+  .faq-box summary { cursor: pointer; font-weight: 600; font-size: 15px; }
+  .faq-box p { margin: 8px 0 0; font-size: 14px; color: var(--text-secondary); }
+  .art-sources { padding: 20px; }
+  .art-sources h2 { margin: 0 0 10px; font-size: 17px; }
+  .art-sources ul { margin: 0 0 14px; padding-left: 18px; font-size: 13px; color: var(--text-secondary); }
+  .internal-links { display: flex; flex-wrap: wrap; gap: 8px 14px; font-size: 13px; font-weight: 600; }
+  .art-sidebar { display: grid; gap: 16px; }
+  .side-toc { display: none; padding: 18px; }
+  .side-toc h3 { margin: 0 0 10px; font-size: 15px; }
+  .side-toc ol { margin: 0; padding-left: 16px; font-size: 13px; display: grid; gap: 6px; }
+  .side-toc li.sub { margin-left: 10px; }
+  .side-brand { padding: 18px; }
+  .side-brand h3 { margin: 8px 0 6px; font-size: 17px; }
+  .side-brand p { margin: 0 0 12px; font-size: 13px; color: var(--text-secondary); }
+  .sb-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+  @media (min-width: 1024px) {
+    .article-layout { grid-template-columns: 1fr 290px; }
+    .mobile-toc { display: none; }
+    .side-toc { display: block; }
+    .art-sidebar { position: sticky; top: 84px; }
+  }
+</style>

@@ -1,0 +1,51 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+---
+
+<BaseLayout
+  title="全站更新记录｜梯子察 tizix.mom"
+  description="梯子察全站更新日志：记录品牌档案建立、套餐历史冲突核验、客户端资料同步、原创文章发布与功能上线时间线。"
+  canonicalPath="/updates/"
+>
+  <div class="container page-wrap">
+    <Breadcrumb items={[{ label: '更新记录' }]} />
+    <article class="card legal-card">
+      <h1>全站更新记录</h1>
+      <p class="sub">仅记录真实发生的资料核验、页面建设与重要更正，不制造无实质内容的每日假更新。</p>
+      <ol class="log-timeline">
+        <li>
+          <time class="mono">2026-12-16</time>
+          <div>
+            <strong>完成 V1.0 全站架构、12 家品牌档案与 9 项互动工具建设</strong>
+            <p>确立边缘节点 EdgeNova 为唯一重点主推；核对并保留 12 条用户指定官方业务入口；建立 160 条独立 FAQ 与 60+ 篇原创知识文章。</p>
+          </div>
+        </li>
+        <li>
+          <time class="mono">2026-11-28</time>
+          <div>
+            <strong>客户端知识库参考基线整理</strong>
+            <p>依据《03_客户端知识库_V10.0》汇总 Clash Verge Rev、Shadowrocket、v2rayN、v2rayNG、FlClash、Hiddify、Karing、OpenClash 等官方渠道。</p>
+          </div>
+        </li>
+        <li>
+          <time class="mono">2026-08-09</time>
+          <div>
+            <strong>历史品牌快照采集基线</strong>
+            <p>《02_机场品牌档案_V3.0》记录边缘节点、极连云、光年梯、速界、快狸、可信云、大佬云历史套餐与优惠信息。</p>
+          </div>
+        </li>
+      </ol>
+    </article>
+  </div>
+</BaseLayout>
+
+<style>
+  .page-wrap { padding-block: 28px 56px; max-width: 880px; }
+  .legal-card { padding: 26px; }
+  .legal-card h1 { margin: 0 0 6px; }
+  .sub { margin: 0 0 20px; font-size: 14px; color: var(--text-muted); }
+  .log-timeline { list-style: none; margin: 0; padding: 0 0 0 18px; border-left: 2px solid var(--brand-blue); display: grid; gap: 18px; }
+  .log-timeline time { font-size: 13px; font-weight: 700; color: var(--brand-blue); }
+  .log-timeline p { margin: 4px 0 0; font-size: 14px; color: var(--text-secondary); }
+</style>

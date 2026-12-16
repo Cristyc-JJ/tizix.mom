@@ -1,0 +1,115 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import { CLIENTS } from '../../data/clients';
+import type { ClientRecord } from '../../types/brand';
+
+export function getStaticPaths() {
+  return CLIENTS.map((client) => ({
+    params: { slug: client.slug },
+    props: { client },
+  }));
+}
+
+const { client } = Astro.props as { client: ClientRecord };
+
+const appSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: client.name,
+  operatingSystem: client.platforms.join(', '),
+  applicationCategory: 'UtilitiesApplication',
+  description: client.summary,
+};
+---
+
+<BaseLayout
+  title={`${client.name} 官方渠道、平台支持与配置说明`}
+  description={`${client.name}（${client.aliases.join('/')}）客户端档案：支持平台、架构、核心、协议、订阅格式、官方下载渠道与局限说明。`}
+  canonicalPath={`/clients/${client.slug}/`}
+  jsonLd={appSchema}
+>
+  <div class="container page-wrap">
+    <Breadcrumb items={[{ label: '客户端中心', href: '/clients/' }, { label: client.name }]} />
+
+    <article class="client-detail">
+      <header class="card cd-head">
+        <div class="cd-badges">
+          <span class="badge badge-blue">{client.kind === 'GUI' ? 'GUI 客户端' : client.kind === 'core' ? '底层代理内核' : '路由器插件'}</span>
+          <span class="badge badge-ok">{client.maintenanceStatus}</span>
+          <span class="badge badge-neutral">核查参考：{client.verifiedAt}</span>
+        </div>
+        <h1>{client.name}{client.aliases.length > 0 ? `（${client.aliases.join(' / ')}）` : ''}</h1>
+        <p class="cd-sum">{client.summary}</p>
+        <div class="cd-links">
+          {client.repository && (
+            <a href={client.repository} target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+              访问官方 GitHub 仓库 ↗
+            </a>
+          )}
+          {client.storeUrl && (
+            <a href={client.storeUrl} target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+              访问官方 App Store 页面 ↗
+            </a>
+          )}
+          {client.officialSite && (
+            <a href={client.officialSite} target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+              官方项目主页 ↗
+            </a>
+          )}
+        </div>
+      </header>
+
+      <section class="card cd-section">
+        <h2>技术参数与兼容能力</h2>
+        <dl class="spec-grid">
+          <div><dt>开发者 / 组织</dt><dd>{client.developer}</dd></div>
+          <div><dt>许可证 / 费用</dt><dd>{client.license}（{client.pricingModel}）</dd></div>
+          <div><dt>支持系统平台</dt><dd>{client.platforms.join('、')}</dd></div>
+          <div><dt>支持 CPU 架构</dt><dd class="mono">{client.architectures.join(' / ')}</dd></div>
+          <div><dt>底层内核</dt><dd>{client.cores.join('、')}</dd></div>
+          <div><dt>支持代理协议</dt><dd>{client.protocols.join('、')}</dd></div>
+          <div><dt>订阅格式</dt><dd>{client.subscriptionFormats.join('、')}</dd></div>
+        </dl>
+      </section>
+
+      <div class="cd-two">
+        <section class="card cd-section">
+          <h2>核心功能特性</h2>
+          <ul>
+            {client.features.map((f) => <li>{f}</li>)}
+          </ul>
+        </section>
+
+        <section class="card cd-section">
+          <h2>使用限制与注意事项</h2>
+          <ul>
+            {client.limitations.map((l) => <li>{l}</li>)}
+          </ul>
+        </section>
+      </div>
+    </article>
+  </div>
+</BaseLayout>
+
+<style>
+  .page-wrap { padding-block: 28px 56px; }
+  .client-detail { max-width: 960px; display: grid; gap: 20px; }
+  .cd-head { padding: 24px; }
+  .cd-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .cd-head h1 { margin: 0 0 10px; font-size: clamp(24px, 3.5vw, 32px); }
+  .cd-sum { margin: 0 0 18px; color: var(--text-secondary); }
+  .cd-links { display: flex; flex-wrap: wrap; gap: 10px; }
+  .cd-section { padding: 20px; }
+  .cd-section h2 { margin: 0 0 14px; font-size: 18px; }
+  .spec-grid { display: grid; grid-template-columns: 1fr; gap: 12px 18px; margin: 0; }
+  .spec-grid dt { font-size: 12px; color: var(--text-muted); }
+  .spec-grid dd { margin: 0; font-size: 14px; font-weight: 600; }
+  .cd-two { display: grid; grid-template-columns: 1fr; gap: 16px; }
+  .cd-two ul { margin: 0; padding-left: 18px; font-size: 14px; color: var(--text-secondary); }
+  .cd-two li { margin-bottom: 6px; }
+  @media (min-width: 680px) {
+    .spec-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cd-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>

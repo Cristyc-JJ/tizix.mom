@@ -1,0 +1,142 @@
+---
+import type { BrandRecord } from '../types/brand';
+
+export interface Props {
+  brand: BrandRecord;
+}
+
+const { brand } = Astro.props;
+
+const statusLabelMap: Record<BrandRecord['evidenceStatus'], { label: string; cls: string }> = {
+  confirmed_current: { label: '当前已核验', cls: 'badge-ok' },
+  official_claim: { label: '品牌官方宣称', cls: 'badge-blue' },
+  historical_snapshot: { label: '历史资料快照', cls: 'badge-warn' },
+  calculated: { label: '按公式计算', cls: 'badge-neutral' },
+  pending_verification: { label: '待核验', cls: 'badge-neutral' },
+  conflicted: { label: '存在来源冲突', cls: 'badge-conflict' },
+};
+
+const st = statusLabelMap[brand.evidenceStatus];
+---
+
+<section class="evidence-box card" aria-label="证据状态与资料局限">
+  <div class="ev-header">
+    <h2 class="ev-title">评测证据状态与局限说明</h2>
+    <span class:list={['badge', st.cls]}>{st.label}</span>
+  </div>
+
+  <dl class="ev-grid">
+    <div>
+      <dt>独立实测状态</dt>
+      <dd><strong>待测试</strong>（当前正文仅依据02档案与公开规则做资料分析，未虚构延迟/吞吐/丢包率）</dd>
+    </div>
+    <div>
+      <dt>官方入口归属</dt>
+      <dd>用户本轮确认品牌官方业务入口（{brand.linkOwnership}）</dd>
+    </div>
+    <div>
+      <dt>历史观测日期</dt>
+      <dd class="mono">{brand.observedAt}</dd>
+    </div>
+    <div>
+      <dt>本页核对日期</dt>
+      <dd class="mono">{brand.verifiedAt}</dd>
+    </div>
+    <div>
+      <dt>资料来源索引</dt>
+      <dd>{brand.sourceRefs.join('；')}</dd>
+    </div>
+    <div>
+      <dt>商业展示定位</dt>
+      <dd>{brand.isPrimaryFeatured ? '全站唯一重点商业主推' : '十二家收录评测与对比品牌之一'}</dd>
+    </div>
+  </dl>
+
+  {brand.knownConflicts.length > 0 && (
+    <div class="ev-conflicts">
+      <h3>已记录冲突与差异项</h3>
+      <ul>
+        {brand.knownConflicts.map((item) => (
+          <li>{item}</li>
+        ))}
+      </ul>
+    </div>
+  )}
+
+  {brand.unknownFields.length > 0 && (
+    <div class="ev-unknowns">
+      <h3>当前待补充 / 未知字段</h3>
+      <p>{brand.unknownFields.join(' · ')}</p>
+    </div>
+  )}
+</section>
+
+<style>
+  .evidence-box {
+    padding: 20px;
+    margin-block: 24px;
+    background: var(--bg-subtle);
+  }
+  .ev-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .ev-title {
+    margin: 0;
+    font-size: 17px;
+  }
+  .ev-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px 18px;
+    margin: 0;
+    font-size: 13px;
+  }
+  .ev-grid dt {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-bottom: 2px;
+  }
+  .ev-grid dd {
+    margin: 0;
+    color: var(--text-graphite);
+  }
+  .ev-conflicts {
+    margin-top: 16px;
+    padding: 12px 14px;
+    background: var(--status-conflict-bg);
+    border: 1px solid #fecaca;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    color: #7f1d1d;
+  }
+  .ev-conflicts h3 {
+    margin: 0 0 6px;
+    font-size: 14px;
+  }
+  .ev-conflicts ul {
+    margin: 0;
+    padding-left: 18px;
+  }
+  .ev-unknowns {
+    margin-top: 12px;
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+  .ev-unknowns h3 {
+    margin: 0 0 4px;
+    font-size: 13px;
+  }
+  .ev-unknowns p {
+    margin: 0;
+  }
+  @media (min-width: 720px) {
+    .ev-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>

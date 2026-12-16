@@ -1,0 +1,50 @@
+---
+import '../styles/global.css';
+import SEOHead, { type Props as SEOProps } from '../components/SEOHead.astro';
+import Header from '../components/Header.astro';
+import LeftSidebar from '../components/LeftSidebar.astro';
+import Footer from '../components/Footer.astro';
+import ContentUpdateNotice from '../components/ContentUpdateNotice.astro';
+
+export interface Props extends SEOProps {}
+
+const seoProps = Astro.props;
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <SEOHead {...seoProps} />
+  </head>
+  <body>
+    <a href="#main-content" class="sr-only">跳到主要内容</a>
+    <Header />
+    <div class="app-shell">
+      <LeftSidebar />
+      <main id="main-content" class="site-main">
+        <slot />
+      </main>
+    </div>
+    <Footer />
+    <ContentUpdateNotice />
+  </body>
+</html>
+
+<style>
+  .app-shell {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .site-main {
+    flex: 1;
+    min-width: 0;
+  }
+  @media (min-width: 1024px) {
+    .app-shell {
+      flex-direction: row;
+      align-items: flex-start;
+    }
+  }
+</style>

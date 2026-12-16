@@ -1,0 +1,68 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+---
+
+<BaseLayout
+  title="站内中文全文检索｜Pagefind 静态搜索"
+  description="使用 Pagefind 中文全文搜索引擎检索梯子察全站十二家品牌档案、套餐价格、客户端教程、网络技术百科与60+原创文章。"
+  canonicalPath="/search/"
+  noindex={true}
+>
+  <div class="container page-wrap">
+    <Breadcrumb items={[{ label: '站内搜索' }]} />
+
+    <header class="page-header">
+      <span class="badge badge-blue">互动工具 #8 · Pagefind 中文全文搜索</span>
+      <h1>梯子察全站检索</h1>
+      <p>支持检索品牌名称、套餐价格、客户端软件、协议术语及故障关键词。搜索完全在本地静态索引中运行。</p>
+    </header>
+
+    <div class="card search-shell">
+      <div id="search"></div>
+    </div>
+
+    <section class="quick-suggest">
+      <h2>常用检索直达</h2>
+      <div class="qs-links">
+        <a href="/brands/edgenova/" class="btn btn-secondary">边缘节点 EdgeNova</a>
+        <a href="/pricing/" class="btn btn-secondary">套餐成本计算</a>
+        <a href="/clients/clash-verge-rev/" class="btn btn-secondary">Clash Verge Rev</a>
+        <a href="/faq/" class="btn btn-secondary">160+ 常见问题</a>
+        <a href="/articles/" class="btn btn-secondary">60+ 原创文章</a>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<link href="/pagefind/pagefind-ui.css" rel="stylesheet" />
+<script is:inline src="/pagefind/pagefind-ui.js"></script>
+<script is:inline>
+  window.addEventListener('DOMContentLoaded', () => {
+    if (window.PagefindUI) {
+      const ui = new window.PagefindUI({
+        element: '#search',
+        showSubResults: true,
+        translations: {
+          placeholder: '输入关键词，如：边缘节点、极连云、月付、Clash、IEPL...',
+          zero_results: '未找到与 [SEARCH_TERM] 相关的页面，可尝试更短的关键词或前往 FAQ 检索库。',
+        },
+      });
+      const params = new URLSearchParams(window.location.search);
+      const q = params.get('q');
+      if (q) {
+        ui.triggerSearch(q);
+      }
+    }
+  });
+</script>
+
+<style>
+  .page-wrap { padding-block: 28px 56px; max-width: 920px; }
+  .page-header { margin-bottom: 20px; }
+  .page-header h1 { margin: 10px 0 8px; font-size: clamp(24px, 3.5vw, 34px); }
+  .page-header p { margin: 0; color: var(--text-secondary); }
+  .search-shell { padding: 20px; margin-bottom: 24px; min-height: 160px; }
+  .quick-suggest h2 { font-size: 16px; margin: 0 0 10px; }
+  .qs-links { display: flex; flex-wrap: wrap; gap: 8px; }
+</style>

@@ -1,0 +1,182 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import BrandLogo from '../../components/BrandLogo.astro';
+import { BRANDS } from '../../data/brands';
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: '梯子察十二家品牌档案大全',
+  numberOfItems: BRANDS.length,
+  itemListElement: BRANDS.map((b, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: b.brandName,
+    url: `https://tizix.mom${b.reviewUrl}`,
+  })),
+};
+---
+
+<BaseLayout
+  title="十二家梯子品牌大全与完整档案"
+  description="梯子察收录的十二家机场与梯子品牌完整档案：边缘节点（重点主推）、极连云、光年梯、速界、快狸、可信云、云界线、大佬云、环球梯、闪电鼠、榴莲云、神行加速。"
+  canonicalPath="/brands/"
+  jsonLd={schema}
+>
+  <div class="container page-wrap">
+    <Breadcrumb items={[{ label: '品牌大全' }]} />
+
+    <header class="page-header">
+      <span class="badge badge-blue">12 家独立品牌档案中心</span>
+      <h1>十二家梯子品牌大全与资料核验总览</h1>
+      <p>
+        本站仅收录本次项目确认的 12 家独立品牌。其中「边缘节点 EdgeNova」为全站唯一重点商业主推，其余 11 家作为独立收录、评测与横向对比对象；未收录历史套餐的 5 家品牌如实标注为待核验。
+      </p>
+    </header>
+
+    <div class="brands-grid">
+      {BRANDS.map((brand) => (
+        <article class:list={['brand-card card', { primary: brand.isPrimaryFeatured }]}>
+          <div class="bc-head">
+            <BrandLogo
+              src={brand.logo}
+              alt={brand.brandName}
+              brandName={brand.brandName}
+              logoStatus={brand.logoStatus}
+            />
+            <div class="bc-badges">
+              {brand.isPrimaryFeatured && <span class="badge badge-blue">唯一重点主推</span>}
+              <span class:list={[
+                'badge',
+                brand.evidenceStatus === 'conflicted'
+                  ? 'badge-conflict'
+                  : brand.plans.length > 0
+                  ? 'badge-warn'
+                  : 'badge-neutral'
+              ]}>
+                {brand.plans.length > 0
+                  ? brand.evidenceStatus === 'conflicted'
+                    ? '有历史冲突待核'
+                    : '历史快照'
+                  : '资料待核验'}
+              </span>
+            </div>
+          </div>
+
+          <h2><a href={brand.reviewUrl}>{brand.brandName}</a></h2>
+          <p class="bc-intro">{brand.intro}</p>
+
+          <dl class="bc-meta">
+            <div>
+              <dt>最低月付</dt>
+              <dd class="mono">{brand.lowestMonthlyPrice !== null ? `¥${brand.lowestMonthlyPrice}/月` : '待核验'}</dd>
+            </div>
+            <div>
+              <dt>最低年付</dt>
+              <dd class="mono">{brand.lowestAnnualPrice !== null ? `¥${brand.lowestAnnualPrice}/年` : '待核验'}</dd>
+            </div>
+            <div>
+              <dt>套餐记录</dt>
+              <dd class="mono">{brand.plans.length} 条</dd>
+            </div>
+            <div>
+              <dt>独立实测</dt>
+              <dd>待测试</dd>
+            </div>
+          </dl>
+
+          <div class="bc-actions">
+            <a href={brand.reviewUrl} class="btn btn-secondary">查看完整档案</a>
+            <a href={brand.officialEntry} target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+              官方业务入口
+            </a>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .page-wrap {
+    padding-block: 28px 56px;
+  }
+  .page-header {
+    margin-bottom: 28px;
+  }
+  .page-header h1 {
+    margin: 10px 0 8px;
+    font-size: clamp(24px, 3.5vw, 34px);
+  }
+  .page-header p {
+    margin: 0;
+    color: var(--text-secondary);
+    max-width: 72ch;
+  }
+  .brands-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .brand-card {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .brand-card.primary {
+    border: 2px solid var(--brand-blue);
+    background: linear-gradient(180deg, #eff6ff 0%, #ffffff 45%);
+  }
+  .bc-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .bc-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .brand-card h2 {
+    margin: 0;
+    font-size: 20px;
+  }
+  .bc-intro {
+    margin: 0;
+    font-size: 14px;
+    color: var(--text-secondary);
+  }
+  .bc-meta {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin: 4px 0;
+    padding: 12px;
+    background: var(--bg-paper);
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+  }
+  .bc-meta dt {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+  .bc-meta dd {
+    margin: 0;
+    font-weight: 600;
+  }
+  .bc-actions {
+    margin-top: auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  @media (min-width: 768px) {
+    .brands-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

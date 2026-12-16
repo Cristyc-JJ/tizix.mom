@@ -1,0 +1,267 @@
+---
+import type { BrandRecord, PlanRecord } from '../types/brand';
+import { getSortedPlans } from '../data/brands';
+
+export interface Props {
+  brand: BrandRecord;
+}
+
+const { brand } = Astro.props;
+const grouped = getSortedPlans(brand.plans);
+
+const sections: { title: string; subtitle: string; items: PlanRecord[] }[] = [
+  { title: '月付套餐', subtitle: '按月计费，适合新手试错与短期验证', items: grouped.monthly },
+  { title: '年付套餐', subtitle: '按年一次性支付，展示实付总额与月均折算', items: grouped.annual },
+  { title: '一次性不限时套餐', subtitle: '按总流量计费，不强行折算月均成本', items: grouped.oneTime },
+  { title: '其他周期（季付 / 半年付）', subtitle: '保留原始周期与实际付款金额', items: grouped.otherCycles },
+].filter((s) => s.items.length > 0);
+---
+
+<section class="plan-ledger" aria-label={`${brand.brandName} 套餐价格表`}>
+  <div class="ledger-head">
+    <div>
+      <h2 class="ledger-title">完整套餐价格与流量口径</h2>
+      <p class="ledger-sub">
+        固定静态展示 · 排序：月付 → 年付 → 一次性（其他周期单独列示）· 资料来源：{brand.observedAt}
+      </p>
+    </div>
+    <span class="badge badge-neutral">币种：CNY（人民币）</span>
+  </div>
+
+  {brand.plans.length === 0 ? (
+    <div class="empty-plans card">
+      <p class="empty-title">套餐价格与流量资料：待核验</p>
+      <p class="empty-desc">
+        《02_机场品牌档案_V3.0》未收录「{brand.brandName}」的历史套餐价格。依据梯子察真实性原则，本站不填充占位价格或推断套餐，请点击下方官方业务入口核对实时在售方案。
+      </p>
+      <a
+        href={brand.officialEntry}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn btn-primary"
+      >
+        前往 {brand.brandName} 官方入口查看实时套餐
+      </a>
+    </div>
+  ) : (
+    <div class="ledger-groups">
+      {sections.map((sec) => (
+        <div class="ledger-group">
+          <div class="group-header">
+            <h3>{sec.title}</h3>
+            <span>{sec.subtitle}</span>
+          </div>
+
+          <!-- 桌面端表格 -->
+          <div class="desktop-table table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>套餐名称</th>
+                  <th>计费周期</th>
+                  <th>实付价格</th>
+                  <th>流量额度</th>
+                  <th>月均折算</th>
+                  <th>每GB参考成本</th>
+                  <th>证据状态 / 备注</th>
+                </tr>
+              </thead>
+              <tbody>
+                {sec.items.map((plan) => (
+                  <tr>
+                    <td><strong>{plan.name}</strong></td>
+                    <td>{plan.billingCycle}</td>
+                    <td class="mono"><strong>¥{plan.price}</strong></td>
+                    <td class="mono">
+                      {plan.quotaGB !== null ? `${plan.quotaGB} GB` : '待核验'}
+                      <span class="quota-period">/{plan.quotaPeriod}</span>
+                    </td>
+                    <td class="mono">
+                      {plan.monthlyEquivalent !== null ? `¥${plan.monthlyEquivalent}/月` : '不折算月均'}
+                    </td>
+                    <td class="mono">
+                      {plan.perGBCost !== null ? `¥${plan.perGBCost}/GB` : '—'}
+                    </td>
+                    <td>
+                      <span class:list={[
+                        'badge',
+                        plan.evidenceStatus === 'conflicted' ? 'badge-conflict' : 'badge-neutral'
+                      ]}>
+                        {plan.evidenceStatus === 'conflicted' ? '存在口径冲突' : '历史快照'}
+                      </span>
+                      {plan.notes && <div class="plan-note">{plan.notes}</div>}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <!-- 移动端独立套餐卡片（320px 零溢出） -->
+          <div class="mobile-cards">
+            {sec.items.map((plan) => (
+              <article class="plan-mobile-card card">
+                <div class="pmc-top">
+                  <div>
+                    <h4 class="pmc-name">{plan.name}</h4>
+                    <span class="pmc-cycle">{plan.billingCycle} · {plan.multiplier}</span>
+                  </div>
+                  <div class="pmc-price mono">¥{plan.price}</div>
+                </div>
+                <dl class="pmc-grid">
+                  <div>
+                    <dt>流量额度</dt>
+                    <dd class="mono">{plan.quotaGB !== null ? `${plan.quotaGB} GB` : '待核验'} / {plan.quotaPeriod}</dd>
+                  </div>
+                  <div>
+                    <dt>月均折算</dt>
+                    <dd class="mono">{plan.monthlyEquivalent !== null ? `¥${plan.monthlyEquivalent}/月` : '不折算'}</dd>
+                  </div>
+                  <div>
+                    <dt>每GB成本</dt>
+                    <dd class="mono">{plan.perGBCost !== null ? `¥${plan.perGBCost}/GB` : '—'}</dd>
+                  </div>
+                  <div>
+                    <dt>证据状态</dt>
+                    <dd>{plan.evidenceStatus === 'conflicted' ? '存在口径冲突' : '历史快照'}</dd>
+                  </div>
+                </dl>
+                {plan.notes && <p class="pmc-note">{plan.notes}</p>}
+              </article>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  )}
+</section>
+
+<style>
+  .plan-ledger {
+    margin-block: 28px;
+  }
+  .ledger-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .ledger-title {
+    margin: 0 0 4px;
+    font-size: 20px;
+  }
+  .ledger-sub {
+    margin: 0;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+  .empty-plans {
+    padding: 24px;
+    border-style: dashed;
+  }
+  .empty-title {
+    margin: 0 0 8px;
+    font-weight: 700;
+    color: var(--text-graphite);
+  }
+  .empty-desc {
+    margin: 0 0 16px;
+    font-size: 14px;
+    color: var(--text-secondary);
+  }
+  .ledger-groups {
+    display: grid;
+    gap: 24px;
+  }
+  .group-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .group-header h3 {
+    margin: 0;
+    font-size: 16px;
+    color: var(--text-graphite);
+  }
+  .group-header span {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .desktop-table {
+    display: none;
+  }
+  .quota-period {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .plan-note {
+    margin-top: 4px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .mobile-cards {
+    display: grid;
+    gap: 12px;
+  }
+  .plan-mobile-card {
+    padding: 14px;
+  }
+  .pmc-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border-silver);
+  }
+  .pmc-name {
+    margin: 0 0 2px;
+    font-size: 15px;
+    color: var(--text-graphite);
+  }
+  .pmc-cycle {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .pmc-price {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--brand-blue);
+    flex-shrink: 0;
+  }
+  .pmc-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 12px;
+    margin: 10px 0 0;
+    font-size: 13px;
+  }
+  .pmc-grid dt {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+  .pmc-grid dd {
+    margin: 0;
+    font-weight: 600;
+    color: var(--text-graphite);
+  }
+  .pmc-note {
+    margin: 10px 0 0;
+    padding-top: 8px;
+    border-top: 1px dashed var(--border-silver);
+    font-size: 12px;
+    color: var(--status-warn);
+  }
+  @media (min-width: 820px) {
+    .desktop-table {
+      display: block;
+    }
+    .mobile-cards {
+      display: none;
+    }
+  }
+</style>

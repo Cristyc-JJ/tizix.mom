@@ -1,0 +1,144 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import { ALL_FAQS } from '../data/faqs';
+
+const categories = [...new Set(ALL_FAQS.map((f) => f.category))];
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: ALL_FAQS.slice(0, 30).map((f) => ({
+    '@type': 'Question',
+    name: f.question,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: f.answer,
+    },
+  })),
+};
+---
+
+<BaseLayout
+  title={`常见问题 FAQ 知识库（${ALL_FAQS.length} 题）`}
+  description="梯子察常见问题知识库：覆盖梯子选型、速度稳定判断、月付年付、客户端安装订阅、Windows/Mac/iOS/Android配置、故障排查、退款与十二家品牌独立问答。"
+  canonicalPath="/faq/"
+  jsonLd={faqSchema}
+>
+  <div class="container page-wrap">
+    <Breadcrumb items={[{ label: '常见问题' }]} />
+
+    <header class="page-header">
+      <span class="badge badge-blue">互动工具 #9 · FAQ 检索库</span>
+      <h1>梯子常见问题知识库（共 {ALL_FAQS.length} 题）</h1>
+      <p>每条问答均针对真实选型、套餐、客户端与排障场景独立撰写，禁止跨品牌复制同义答案。</p>
+    </header>
+
+    <section class="card faq-controls" aria-label="FAQ 搜索与分类筛选">
+      <label class="faq-search-label">
+        <span class="sr-only">输入关键词搜索问题</span>
+        <input type="search" id="faq-q" placeholder="搜索关键词：如 年付、Clash、退款、边缘节点、超时、DNS..." />
+      </label>
+      <select id="faq-cat" aria-label="按问题分类筛选">
+        <option value="all">全部分类（{ALL_FAQS.length} 题）</option>
+        {categories.map((c) => (
+          <option value={c}>{c}</option>
+        ))}
+      </select>
+      <span id="faq-count" class="badge badge-neutral mono">显示 {ALL_FAQS.length} 题</span>
+    </section>
+
+    <div id="faq-list" class="faq-list">
+      {ALL_FAQS.map((item) => (
+        <details class="faq-card card" data-cat={item.category} data-text={`${item.question} ${item.answer}`.toLowerCase()}>
+          <summary>
+            <span class="badge badge-neutral">{item.category}</span>
+            <span class="faq-q-text">{item.question}</span>
+          </summary>
+          <div class="faq-ans">
+            <p>{item.answer}</p>
+            <a href={item.relatedUrl}>查看对应专题 →</a>
+          </div>
+        </details>
+      ))}
+    </div>
+    <p id="faq-empty" class="faq-empty" hidden>未找到匹配的问答，请更换关键词或切换为「全部分类」。</p>
+  </div>
+</BaseLayout>
+
+<script>
+  const qEl = document.getElementById('faq-q') as HTMLInputElement | null;
+  const catEl = document.getElementById('faq-cat') as HTMLSelectElement | null;
+  const countEl = document.getElementById('faq-count');
+  const emptyEl = document.getElementById('faq-empty');
+  const cards = Array.from(document.querySelectorAll('#faq-list .faq-card')) as HTMLElement[];
+
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('q') && qEl) {
+    qEl.value = params.get('q') || '';
+  }
+
+  function filterFaq() {
+    const q = (qEl?.value || '').trim().toLowerCase();
+    const cat = catEl?.value || 'all';
+    let shown = 0;
+
+    cards.forEach((card) => {
+      const okCat = cat === 'all' || card.dataset.cat === cat;
+      const okQ = !q || (card.dataset.text || '').includes(q);
+      const show = okCat && okQ;
+      card.hidden = !show;
+      if (show) shown += 1;
+    });
+
+    if (countEl) countEl.textContent = `显示 ${shown} 题`;
+    if (emptyEl) emptyEl.hidden = shown > 0;
+  }
+
+  qEl?.addEventListener('input', filterFaq);
+  catEl?.addEventListener('change', filterFaq);
+  filterFaq();
+</script>
+
+<style>
+  .page-wrap { padding-block: 28px 56px; }
+  .page-header { margin-bottom: 22px; }
+  .page-header h1 { margin: 10px 0 8px; font-size: clamp(24px, 3.5vw, 34px); }
+  .page-header p { margin: 0; color: var(--text-secondary); }
+  .faq-controls {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    align-items: center;
+    padding: 16px;
+    margin-bottom: 20px;
+  }
+  .faq-controls input,
+  .faq-controls select {
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 12px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    background: #ffffff;
+  }
+  .faq-list { display: grid; gap: 10px; }
+  .faq-card { padding: 14px 16px; }
+  .faq-card summary {
+    cursor: pointer;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--text-graphite);
+  }
+  .faq-ans { margin-top: 10px; font-size: 14px; color: var(--text-secondary); }
+  .faq-ans p { margin: 0 0 6px; }
+  .faq-empty { text-align: center; padding: 24px; color: var(--text-muted); }
+  @media (min-width: 720px) {
+    .faq-controls { grid-template-columns: 1.6fr 1fr auto; }
+  }
+</style>

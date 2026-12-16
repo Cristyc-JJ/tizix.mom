@@ -1,0 +1,101 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import { getCollection } from 'astro:content';
+
+const articles = await getCollection('articles');
+const sorted = [...articles].sort((a, b) => (b.data.featured ? 1 : 0) - (a.data.featured ? 1 : 0));
+const categories = [...new Set(articles.map((a) => a.data.category))];
+---
+
+<BaseLayout
+  title={`原创文章与技术研究全集（${articles.length} 篇）`}
+  description="梯子察原创中文网络技术文章库：覆盖梯子推荐、十二家品牌深度资料分析、品牌横向对比、套餐价格研究、客户端教程、线路协议、AI网络与故障排查。"
+  canonicalPath="/articles/"
+>
+  <div class="container page-wrap">
+    <Breadcrumb items={[{ label: '原创文章' }]} />
+
+    <header class="page-header">
+      <span class="badge badge-blue">原创研究文章库 · 共 {articles.length} 篇</span>
+      <h1>梯子推荐与网络技术原创文章全集</h1>
+      <p>每篇文章均包含独立问题定义、完整目录、明确结论、适用条件、真实资料来源与独立 FAQ。</p>
+    </header>
+
+    <div class="cat-bar">
+      <button type="button" class="btn btn-primary cat-btn" data-cat="all">全部（{articles.length}）</button>
+      {categories.map((cat) => (
+        <button type="button" class="btn btn-secondary cat-btn" data-cat={cat}>{cat}</button>
+      ))}
+    </div>
+
+    <div class="articles-grid" id="articles-grid">
+      {sorted.map((art) => (
+        <article class="card art-card" data-cat={art.data.category}>
+          <div class="ac-top">
+            <span class="badge badge-neutral">{art.data.category}</span>
+            <time class="mono">{art.data.updatedDate}</time>
+          </div>
+          <h2><a href={`/articles/${art.id}/`}>{art.data.title}</a></h2>
+          <p>{art.data.description}</p>
+          <div class="ac-foot">
+            <span class="kw-pill">核心词：{art.data.primaryKeyword}</span>
+            <a href={`/articles/${art.id}/`} class="read-more">阅读正文 →</a>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  const btns = Array.from(document.querySelectorAll('.cat-btn')) as HTMLButtonElement[];
+  const cards = Array.from(document.querySelectorAll('#articles-grid .art-card')) as HTMLElement[];
+
+  btns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const cat = btn.dataset.cat || 'all';
+      btns.forEach((b) => {
+        b.classList.remove('btn-primary');
+        b.classList.add('btn-secondary');
+      });
+      btn.classList.remove('btn-secondary');
+      btn.classList.add('btn-primary');
+
+      cards.forEach((c) => {
+        c.hidden = cat !== 'all' && c.dataset.cat !== cat;
+      });
+    });
+  });
+</script>
+
+<style>
+  .page-wrap { padding-block: 28px 56px; }
+  .page-header { margin-bottom: 20px; }
+  .page-header h1 { margin: 10px 0 8px; font-size: clamp(24px, 3.5vw, 34px); }
+  .page-header p { margin: 0; color: var(--text-secondary); }
+  .cat-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+  .articles-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+  .art-card { padding: 20px; display: flex; flex-direction: column; gap: 10px; }
+  .ac-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; color: var(--text-muted); }
+  .art-card h2 { margin: 0; font-size: 18px; line-height: 1.4; }
+  .art-card p { margin: 0; font-size: 14px; color: var(--text-secondary); }
+  .ac-foot {
+    margin-top: auto;
+    padding-top: 10px;
+    border-top: 1px solid var(--border-silver);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+  }
+  .kw-pill { color: var(--text-muted); }
+  .read-more { font-weight: 600; white-space: nowrap; }
+  @media (min-width: 720px) {
+    .articles-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (min-width: 1060px) {
+    .articles-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+</style>
