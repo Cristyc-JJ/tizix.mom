@@ -6,11 +6,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const SITE = 'https://tizix.mom';
-const KEY = 'tizix2026indexnowkey8f4a9c1e3b7d5a20';
-const KEY_LOCATION = `${SITE}/tizix-indexnow-key.txt`;
+const KEY = '6cc51ad5f3ca41cea07ab4ce4053187e';
+const KEY_LOCATION = `${SITE}/${KEY}.txt`;
 
 const dryRun = !process.argv.includes('--submit');
-const sitemapFile = path.resolve('dist/sitemap-0.xml');
+const sitemapFile = fs.existsSync(path.resolve('dist/sitemap.xml'))
+  ? path.resolve('dist/sitemap.xml')
+  : path.resolve('dist/sitemap-0.xml');
 
 if (!fs.existsSync(sitemapFile)) {
   console.error('请先运行 npm run build 生成 dist/sitemap-0.xml');
@@ -18,7 +20,9 @@ if (!fs.existsSync(sitemapFile)) {
 }
 
 const xml = fs.readFileSync(sitemapFile, 'utf-8');
-const urls = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
+const urls = [...new Set([...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1].trim()))].filter(
+  (u) => !u.includes('/404') && !u.includes('/go/')
+);
 
 console.log(`[IndexNow] 发现 ${urls.length} 个规范 URL`);
 console.log(`[IndexNow] KeyLocation: ${KEY_LOCATION}`);
