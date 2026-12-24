@@ -1,0 +1,107 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+
+const EDGENOVA_ENTRIES = [
+  'https://vip02.edgenovaaff.cc/#/register?code=WWiIvxL9',
+  'https://vip03.edgenovaaff.cc/#/register?code=WWiIvxL9',
+  'https://vip01.edgenovaaff.cc/#/register?code=WWiIvxL9',
+];
+---
+
+<BaseLayout
+  title="正在跳转至边缘节点 EdgeNova 官方入口"
+  description="边缘节点 EdgeNova 官方注册入口随机线路跳转页，自动从 vip01 / vip02 / vip03 三个备用官方入口中随机分配。"
+  canonicalPath="/go/edgenova/"
+  noindex={true}
+>
+  <script is:inline define:vars={{ targets: EDGENOVA_ENTRIES }}>
+    (function () {
+      var target = targets[Math.floor(Math.random() * targets.length)];
+      window.__edgenovaTarget = target;
+      try {
+        window.location.replace(target);
+      } catch (e) {
+        window.location.href = target;
+      }
+    })();
+  </script>
+
+  <div class="container go-wrap">
+    <Breadcrumb items={[{ label: '品牌大全', href: '/brands/' }, { label: '边缘节点', href: '/brands/edgenova/' }, { label: '官方入口跳转' }]} />
+
+    <section class="card go-card" aria-live="polite">
+      <span class="badge badge-blue">官方入口随机分流</span>
+      <h1>正在跳转至边缘节点 EdgeNova 官方入口…</h1>
+      <p class="go-desc">
+        系统正在从以下 3 个官方注册线路中为您随机分配一个入口。若浏览器未自动跳转，请点击下方任意链接直接访问：
+      </p>
+
+      <ul class="go-list">
+        {EDGENOVA_ENTRIES.map((url, idx) => (
+          <li>
+            <a href={url} rel="noopener noreferrer nofollow" class="btn btn-secondary go-link">
+              <span>备用线路 {idx + 1}：{new URL(url).hostname}</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+
+      <div class="go-actions">
+        <a href="/brands/edgenova/" class="btn btn-primary">返回边缘节点品牌档案</a>
+        <a href="/" class="btn btn-secondary">返回首页</a>
+      </div>
+
+      <noscript>
+        <p class="go-noscript">检测到浏览器已禁用 JavaScript，请手动点击上方任意一条官方线路链接前往。</p>
+      </noscript>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .go-wrap {
+    padding-block: 36px 56px;
+  }
+  .go-card {
+    max-width: 680px;
+    margin: 24px auto 0;
+    padding: 32px 24px;
+    text-align: center;
+  }
+  .go-card h1 {
+    margin: 14px 0 10px;
+    font-size: clamp(22px, 3.2vw, 28px);
+    color: var(--text-graphite);
+  }
+  .go-desc {
+    margin: 0 auto 20px;
+    max-width: 520px;
+    color: var(--text-secondary);
+    line-height: 1.7;
+  }
+  .go-list {
+    list-style: none;
+    margin: 0 auto 24px;
+    padding: 0;
+    max-width: 460px;
+    display: grid;
+    gap: 10px;
+  }
+  .go-link {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .go-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+  }
+  .go-noscript {
+    margin-top: 16px;
+    font-size: 13px;
+    color: var(--status-warn);
+  }
+</style>

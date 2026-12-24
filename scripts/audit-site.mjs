@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const EXPECTED_CTAS = {
-  edgenova: 'https://cristyc.edgenovaaff.cc/#/register?code=WWiIvxL9',
+  edgenova: '/go/edgenova/',
   jilianyun: 'https://vipmjj01.jlyvipaff.com/#/?code=Uc4Y2yl5',
   guangnianti: 'https://gnt001.gntvipaff.cc/#/?code=MGibKzrz',
   sujie: 'https://wudaogang.speedworldaff.com/#/register?code=HOJbbjuY',
@@ -84,6 +84,13 @@ for (const af of articleFiles) {
 // 4. Sitemap & robots & pagefind
 const hasSitemapIndex = fs.existsSync(path.join(distDir, 'sitemap-index.xml'));
 const hasSitemapXml = fs.existsSync(path.join(distDir, 'sitemap.xml'));
+const goEdgenovaPath = path.join(distDir, 'go', 'edgenova', 'index.html');
+const goEdgenovaHtml = fs.existsSync(goEdgenovaPath) ? fs.readFileSync(goEdgenovaPath, 'utf-8') : '';
+const edgenovaTargetsOk = [
+  'https://vip02.edgenovaaff.cc/#/register?code=WWiIvxL9',
+  'https://vip03.edgenovaaff.cc/#/register?code=WWiIvxL9',
+  'https://vip01.edgenovaaff.cc/#/register?code=WWiIvxL9',
+].every((u) => goEdgenovaHtml.includes(u));
 const sitemap0 = path.join(distDir, 'sitemap-0.xml');
 const sitemapUrls = fs.existsSync(sitemap0)
   ? [...fs.readFileSync(sitemap0, 'utf-8').matchAll(/<loc>(.*?)<\/loc>/g)].length
@@ -106,6 +113,7 @@ const summary = {
   homeH1,
   hasSitemapIndex,
   hasSitemapXml,
+  edgenovaTargetsOk,
   sitemapUrlsCount: sitemapUrls,
   hasRobots,
   hasPagefind,
@@ -124,6 +132,7 @@ const failed =
   summary.homeH1 !== '2026-2027梯子推荐指南' ||
   !hasSitemapIndex ||
   !hasSitemapXml ||
+  !edgenovaTargetsOk ||
   !hasRobots ||
   !hasPagefind;
 

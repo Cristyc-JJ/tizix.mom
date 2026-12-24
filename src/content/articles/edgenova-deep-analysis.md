@@ -18,12 +18,18 @@ faqs:
   - q: "边缘节点极界系列五个档位每 GB 成本差距大吗？"
     a: "以月付为例：标准版 ¥22/120GB 约 ¥0.183/GB；专享版 ¥35/200GB 约 ¥0.175/GB；进阶版 ¥50/250GB 约 ¥0.200/GB；高级版 ¥100/499GB 约 ¥0.200/GB；极限版 ¥200/1000GB 约 ¥0.200/GB。可见标准与专享月付单价反而略低于高流量档。"
   - q: "边缘节点本轮官方注册入口为什么和 02 档案不一样？"
-    a: "用户本轮明确指定的官方注册入口为 cristyc.edgenovaaff.cc/#/register?code=WWiIvxL9，02档案中的 work.edgenovaaff.cc 已归档为历史记录。"
+    a: "当前已切换为 vip02 / vip03 / vip01.edgenovaaff.cc/#/register?code=WWiIvxL9 三个官方入口随机跳转分流，原 cristyc.edgenovaaff.cc 与 02档案中的 work.edgenovaaff.cc 已归档为历史记录。"
 ---
 
 ## 一、品牌定位与入口核验
 
-在梯子察（tizix.mom）本轮规划中，**边缘节点 EdgeNova** 是全站唯一重点商业主推品牌。根据资料使用优先级规则，本站全站主推模块统一指向本轮用户确认的官方业务入口（`https://cristyc.edgenovaaff.cc/#/register?code=WWiIvxL9`），并将 02 档案中的 `work.edgenovaaff.cc` 保留为历史域名变更记录。
+在梯子察（tizix.mom）本轮规划中，**边缘节点 EdgeNova** 是全站唯一重点商业主推品牌。根据资料使用优先级规则，本站全站主推模块统一指向[官方随机分流入口](/go/edgenova/)，在以下 3 个确认入口中随机跳转：
+
+- `https://vip02.edgenovaaff.cc/#/register?code=WWiIvxL9`
+- `https://vip03.edgenovaaff.cc/#/register?code=WWiIvxL9`
+- `https://vip01.edgenovaaff.cc/#/register?code=WWiIvxL9`
+
+原 `cristyc.edgenovaaff.cc` 与 02 档案中的 `work.edgenovaaff.cc` 保留为历史域名变更记录。
 
 ## 二、9 款基础产品与 24 条计费记录全解析
 
